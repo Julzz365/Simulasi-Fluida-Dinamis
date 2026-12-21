@@ -21,11 +21,12 @@ Program menampilkan dua kasus fluida dinamis:
 
 ## Lab Interaktif (versi web)
 
-Selain program Python, repositori ini punya **lab interaktif** di `index.html`: halaman web yang bisa dibuka langsung di browser (tanpa instal apa pun) dan cocok dipakai saat presentasi.
+Selain program Python, repositori ini punya **lab interaktif** di `index.html` . Yang dimana halaman web ini bisa dibuka langsung di browser (tanpa instal apa pun).
 
-- **Tiga simulasi:** pipa menyempit, tangki bocor, dan aliran melewati silinder.
-- **Bisa diseret dengan mouse:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika.
-- **Bisa diisi angka:** tiap parameter punya slider dan kotak angka. Ketik nilainya langsung kalau mau angka yang tepat.
+Di dalam Repositori ini, ada beberapa hal yang di masukkan, di antaranya :
+- **Tiga simulasi:** Yaitu pipa menyempit, tangki bocor, dan aliran melewati silinder.
+- **Bisa diseret dengan mouse:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika. Sehingga ini memudahkan pengguna dalam menggunakan repositori ini.
+- **Bisa diisi angka:** tiap parameter punya slider dan kotak angka dengan cara ketik dan masukkan angka yang ingin di ubah.
 - **Kursor sebagai alat ukur:** gerakkan kursor di atas pipa atau aliran untuk membaca kecepatan dan tekanan di titik itu.
 - **Persamaan dengan angka:** panel kanan menampilkan rumus yang sudah diisi nilai dari simulasi, jadi bisa dijelaskan langkah demi langkah.
 - Ada tema terang dan gelap, serta tampilan yang rapi di HP.
