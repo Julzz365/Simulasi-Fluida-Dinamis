@@ -1,34 +1,40 @@
-# SIMULASI FLUIDA DINAMIS
+# Simulasi Fluida Dinamis
 
-**Tugas Fisika Dasar 1**
-**Kelompok 7**
+Tugas Fisika Dasar 1 — simulasi fluida dinamis dengan angka yang bisa dimasukkan sendiri oleh pengguna.
 
-Pada program ini menampilkan dua kasus fluida dinamis:
+## ▶ Coba langsung di browser
 
-| Simulasi | Konsep fisika | 
+**[Buka Lab Fluida Dinamis](https://USERNAME.github.io/NAMA-REPO/)**  (tanpa instal apa pun, bisa dari laptop atau HP)
+
+Seret objeknya dengan mouse atau ketik angka sendiri, dan hasilnya langsung berubah.
+
+---
+
+Proyek ini punya dua bagian: **lab interaktif di web** (`index.html`) dan **program Python** (`simulasi_fluida.py`). Keduanya menampilkan tiga kasus fluida dinamis:
+
+| Simulasi | Konsep fisika |
 |---|---|
 | **1. Tangki bocor** | Hukum Torricelli, gerak parabola |
 | **2. Pipa menyempit** | Persamaan kontinuitas dan persamaan Bernoulli |
-| **3. Silinder** | Aliran seragam melewati silinder |
+| **3. Aliran melewati silinder** | Persamaan Bernoulli, tekanan di sekitar benda |
 
 ## Anggota Kelompok
 
-| No | Nama | NIM | 
-|---|---|---|
-| 1 | *Muhammad Julanda Azizi* | *2611513021* | 
-| 2 | *Sabrina Aulia* | *2611512025* |
-| 3 | *Nazhifah Zahra Andela* | *2611513023* | 
-| 4 | *Muhammad Daffa' Alfiros* | *2611511009* |
-| 5 | *Muhammad Faiz Sufy* | *2611513013* |
+| No | Nama | NIM | Tugas |
+|---|---|---|---|
+| 1 | *(isi nama)* | *(isi NIM)* | Simulasi tangki bocor (`animasi_tangki`) |
+| 2 | *(isi nama)* | *(isi NIM)* | Simulasi pipa menyempit (`animasi_pipa`) |
+| 3 | *(isi nama)* | *(isi NIM)* | Input pengguna, validasi, dan menu program |
+| 4 | *(isi nama)* | *(isi NIM)* | Dokumentasi (README) dan pengelolaan repositori GitHub |
+| 5 | *(isi nama)* | *(isi NIM)* | Pengujian program dan bahan presentasi |
 
-## LAB FLUIDA DINAMIS (WEB)
+## Lab Interaktif (versi web)
 
-Selain program Python, repositori kelompok kami ini punya **lab interaktif** sendiri di `index.html` . Yang dimana halaman web ini bisa dibuka langsung di browser (tanpa instal apa pun).
+Selain program Python, repositori ini punya **lab interaktif** di `index.html`: halaman web yang bisa dibuka langsung di browser (tanpa instal apa pun) dan cocok dipakai saat presentasi.
 
-Di dalam Repositori ini, ada beberapa hal yang di masukkan, di antaranya :
-- **Tiga simulasi:** Yaitu pipa menyempit, tangki bocor, dan aliran melewati silinder.
-- **Bisa diseret dengan mouse:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika. Sehingga ini memudahkan pengguna dalam menggunakan repositori ini.
-- **Bisa diisi angka:** tiap parameter punya slider dan kotak angka dengan cara ketik dan masukkan angka yang ingin di ubah.
+- **Tiga simulasi:** pipa menyempit, tangki bocor, dan aliran melewati silinder.
+- **Bisa diseret dengan mouse:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika.
+- **Bisa diisi angka:** tiap parameter punya slider dan kotak angka. Ketik nilainya langsung kalau mau angka yang tepat.
 - **Kursor sebagai alat ukur:** gerakkan kursor di atas pipa atau aliran untuk membaca kecepatan dan tekanan di titik itu.
 - **Persamaan dengan angka:** panel kanan menampilkan rumus yang sudah diisi nilai dari simulasi, jadi bisa dijelaskan langkah demi langkah.
 - Ada tema terang dan gelap, serta tampilan yang rapi di HP.
@@ -41,7 +47,7 @@ Di dalam Repositori ini, ada beberapa hal yang di masukkan, di antaranya :
 
 ![Lab silinder, tema gelap](gambar/lab_silinder_gelap.png)
 
-### CARA BUKA
+### Cara membuka
 
 - **Paling cepat:** unduh repositori ini, lalu klik dua kali `index.html`.
 - **Lewat link (GitHub Pages):** di repositori GitHub, buka **Settings → Pages**, pada *Build and deployment* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**. Setelah satu sampai dua menit, lab bisa dibuka di `https://USERNAME.github.io/NAMA-REPO/`.
