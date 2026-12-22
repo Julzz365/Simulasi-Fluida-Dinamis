@@ -50,7 +50,7 @@ Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
 ### Cara membuka
 
 - **Paling cepat:** unduh repositori ini, lalu klik dua kali `index.html`.
-- **Lewat link (GitHub Pages):** di repositori GitHub, buka **Settings → Pages**, pada *Build and deployment* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**. Setelah satu sampai dua menit, lab bisa dibuka di `https://USERNAME.github.io/NAMA-REPO/`.
+- **Lewat link (GitHub Pages):** di repositori GitHub, buka **Settings → Pages**, pada *Build and deployment* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**. Setelah satu sampai dua menit, lab bisa dibuka di `https://Julzz365.github.io/Simulasi-Fluida-Dinamis/`.
 
 ## Program Python (input lewat terminal)
 
@@ -66,15 +66,15 @@ Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
 
 ### Opsi A — Google Colab (tanpa instal apa pun)
 
-Jalankan tiga baris berikut di satu cell Colab (ganti `USERNAME` dan `NAMA-REPO` sesuai repositori ini):
+Jalankan tiga baris berikut di satu cell Colab :
 
 ```python
-!git clone https://github.com/USERNAME/NAMA-REPO.git
-%cd NAMA-REPO
+!git clone https://github.com/Julzz365/Simulasi-Fluida-Dinamis.git
+%cd Simulasi-Fluida-Dinamis
 %run simulasi_fluida.py
 ```
 
-Ketik angka di kotak input yang muncul, lalu tekan **Play** pada animasi yang tampil.
+Ketik angka di kotak input yang muncul, lalu tekan **Play**, sehingga animasi jadi tampil.
 
 ### Opsi B — Komputer sendiri
 
@@ -140,7 +140,7 @@ Program menampilkan menu. Pilih `1` (tangki bocor), `2` (pipa menyempit), atau `
 
 ## Manfaat dan Penerapan
 
-**Manfaat simulasi ini**
+**Adapun manfaat dari simulasi ini**
 
 - **Memahami konsep.** Aliran, kecepatan, dan tekanan terlihat bergerak, jadi rumus kontinuitas, Bernoulli, dan Torricelli tidak hanya dihafalkan.
 - **Mencoba tanpa alat.** Pertanyaan "bagaimana kalau?" (air diganti minyak, tangki dibawa ke Bulan, pipa dipersempit) dijawab cukup dengan mengubah satu angka.
