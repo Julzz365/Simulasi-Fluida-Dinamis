@@ -20,9 +20,9 @@ Pada program ini menampilkan dua kasus fluida dinamis:
 | 4 | *Muhammad Daffa' Alfiros* | *2611511009* |
 | 5 | *Muhammad Faiz Sufy* | *2611513013* |
 
-## Lab Interaktif (versi web)
+## LAB FLUIDA DINAMIS (WEB)
 
-Selain program Python, repositori ini punya **lab interaktif** di `index.html` . Yang dimana halaman web ini bisa dibuka langsung di browser (tanpa instal apa pun).
+Selain program Python, repositori kelompok kami ini punya **lab interaktif** sendiri di `index.html` . Yang dimana halaman web ini bisa dibuka langsung di browser (tanpa instal apa pun).
 
 Di dalam Repositori ini, ada beberapa hal yang di masukkan, di antaranya :
 - **Tiga simulasi:** Yaitu pipa menyempit, tangki bocor, dan aliran melewati silinder.
@@ -40,7 +40,7 @@ Di dalam Repositori ini, ada beberapa hal yang di masukkan, di antaranya :
 
 ![Lab silinder, tema gelap](gambar/lab_silinder_gelap.png)
 
-### Cara membuka
+### CARA BUKA
 
 - **Paling cepat:** unduh repositori ini, lalu klik dua kali `index.html`.
 - **Lewat link (GitHub Pages):** di repositori GitHub, buka **Settings → Pages**, pada *Build and deployment* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**. Setelah satu sampai dua menit, lab bisa dibuka di `https://USERNAME.github.io/NAMA-REPO/`.
