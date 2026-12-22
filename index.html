@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab fluida dinamis</title>
+<title>LAB FLUIDA DINAMIS</title>
 <meta name="claude:search" content="Laboratorium fluida dinamis interaktif untuk Fisika Dasar. Pengguna menyeret bagian pipa, lubang tangki, atau silinder dengan mouse dan mengubah angka lewat slider, lalu melihat kecepatan, tekanan, dan grafik berubah langsung. Tampilannya bersih seperti alat ukur laboratorium, dengan tema terang dan gelap. Mirip simulasi PhET untuk persamaan Bernoulli, kontinuitas, dan hukum Torricelli.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +20,7 @@ h1,h2,p{margin:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.guide summary{text-transform:uppercase;letter-spacing:.05em}
 </style>
 </head>
 <body>
@@ -29,7 +30,7 @@ button,input{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand svg{flex:none;color:var(--accent)}
-.brand h1{font:700 26px/1.1 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.brand h1{font:700 26px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
 .brand p{color:var(--muted);font-size:13px}
 .icon-btn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer}
 .icon-btn:hover{border-color:var(--accent)}
@@ -39,12 +40,33 @@ button,input{font:inherit;color:inherit}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 .lede{color:var(--muted);max-width:78ch;min-height:3em}
 @media (max-width:560px){.brand h1{font-size:21px}.app{padding:14px 14px 32px}}
+
+/* warna per simulasi, header berwarna, kartu persamaan di kiri */
+:root[data-mode="tangki"]{--accent:#0b8f6a;--accent2:#2a9d8f}
+:root[data-mode="sil"]{--accent:#7340d8;--accent2:#c026d3}
+:root[data-mode="pipa"]{--accent2:#3b82f6}
+:root:not([data-mode]){--accent2:#3b82f6}
+@media (prefers-color-scheme:dark){:root[data-mode="tangki"]:not([data-theme="light"]){--accent:#3ddc9f}:root[data-mode="sil"]:not([data-theme="light"]){--accent:#b794ff}}
+:root[data-mode="tangki"][data-theme="dark"]{--accent:#3ddc9f}
+:root[data-mode="sil"][data-theme="dark"]{--accent:#b794ff}
+.top{padding:16px 20px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 20%,var(--surface)) 0%,color-mix(in srgb,var(--accent2) 12%,var(--surface)) 55%,color-mix(in srgb,var(--hot) 12%,var(--surface)) 100%);transition:background .3s,border-color .3s}
+.tabs button{transition:background .2s,color .2s}
+.tabs button[aria-selected="true"]{box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 45%,transparent)}
+.lab>.panel{grid-column:2;grid-row:1 / span 2}
+.lab>.left{grid-column:1;grid-row:1}
+.eqcard{grid-column:1;grid-row:2;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:16px 18px}
+.eqcard h2{font:700 13px/1.2 var(--body);color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.07em}
+#eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 28px}
+#eqs .eq{margin:0}
+.panel{border-top:3px solid var(--accent)}
+@media (max-width:960px){.lab>.panel,.lab>.left,.eqcard{grid-column:1;grid-row:auto}}
+@media (max-width:560px){.top{padding:12px 14px}}
 </style>
 <div class="app">
   <header class="top">
     <div class="brand">
       <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M2 9h10c4 0 6 3 10 3h14M2 29h10c4 0 6-3 10-3h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 19h22m0 0-5-4m5 4-5 4" stroke="var(--hot)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><h1>Lab fluida dinamis</h1><p>Fisika Dasar 1 · simulasi yang bisa diseret dan diisi angka</p></div>
+      <div><h1>Lab Fluida Dinamis</h1><p>Fisika Dasar 1 · seret, klik, atau ketik angkanya sendiri</p></div>
     </div>
     <button class="icon-btn" id="themeBtn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
@@ -140,29 +162,29 @@ kbd{font:600 11.5px var(--mono);border:1px solid var(--line);border-bottom-width
   <aside class="panel" id="panel" role="tabpanel" aria-label="Pengaturan dan hasil">
     <section><h2>Parameter</h2><div id="ctls"></div><button class="ghost" id="resetBtn" type="button">Kembalikan ke nilai awal</button></section>
     <section><h2>Hasil</h2><div class="tiles" id="tiles"></div><p class="status good" id="status"></p></section>
-    <section><h2>Persamaan dengan angkamu</h2><div id="eqs"></div></section>
   </aside>
+  <section class="eqcard" aria-label="Persamaan"><h2>Persamaan dengan angkamu</h2><div id="eqs"></div></section>
 </main>
 <footer class="foot"><details class="guide" id="guide" open><summary>Cara pakai, manfaat, dan penerapan</summary><div class="guide-body">
 <div><h3>Cara pakai</h3><ol>
-<li>Pilih simulasi di tab atas: <b>pipa</b>, <b>tangki</b>, atau <b>silinder</b>.</li>
-<li><b>Seret</b> titik jingga (penyempitan pipa, lubang, permukaan air, atau silinder).</li>
-<li>Atau <b>ketik angka</b> di panel Parameter, lalu baca kartu Hasil dan persamaan di bawahnya.</li>
-<li>Arahkan <b>kursor</b> ke pipa atau aliran untuk membaca kecepatan dan tekanan di titik itu.</li>
-<li>Tekan <b>Simpan sebagai pembanding</b>, ubah angka, lalu lihat garis putus-putus dan selisihnya.</li>
+<li>Pilih dulu simulasinya di tab atas: <b>pipa</b>, <b>tangki</b>, atau <b>silinder</b>.</li>
+<li><b>Seret</b> titik jingganya: penyempitan pipa, lubang tangki, permukaan air, atau silinder.</li>
+<li>Boleh juga <b>ketik angka</b> sendiri di panel Parameter. Hasilnya langsung muncul di kartu Hasil, lengkap dengan persamaannya.</li>
+<li>Arahkan <b>kursor</b> ke pipa atau aliran air, nanti kelihatan kecepatan dan tekanan di titik itu.</li>
+<li>Mau bandingkan dua kondisi? Tekan <b>Simpan sebagai pembanding</b>, ganti angkanya, lalu lihat garis putus-putus dan selisihnya.</li>
 </ol></div>
 <div><h3>Manfaat</h3><ul>
-<li><b>Memahami konsep:</b> aliran, kecepatan, dan tekanan terlihat bergerak, bukan hanya rumus.</li>
-<li><b>Mencoba tanpa alat:</b> "bagaimana kalau air diganti minyak, atau tangki dibawa ke Bulan?"</li>
-<li><b>Mengecek hitungan:</b> cocokkan hitungan tangan dengan angka dan persamaan di panel.</li>
+<li><b>Lebih gampang paham.</b> Aliran, kecepatan, dan tekanan kelihatan bergerak, jadi tidak cuma rumus di buku.</li>
+<li><b>Bebas coba-coba.</b> Penasaran air diganti minyak, atau tangkinya dibawa ke Bulan? Tinggal ubah angkanya.</li>
+<li><b>Cek hitungan sendiri.</b> Hitung dulu di kertas, lalu cocokkan dengan angka di panel.</li>
 </ul></div>
 <div><h3>Dipakai untuk apa</h3><ul>
-<li><b>Pipa menyempit:</b> venturimeter dan semprotan memanfaatkan tekanan rendah di bagian sempit.</li>
-<li><b>Tangki bocor:</b> menghitung laju keluar dan lama kosongnya menara air atau tangki bahan bakar.</li>
-<li><b>Aliran melewati silinder:</b> memperkirakan tekanan angin atau air pada cerobong, tiang, dan pilar jembatan.</li>
-<li><b>Kavitasi:</b> pompa dan baling-baling rusak oleh gelembung uap saat tekanan terlalu rendah.</li>
+<li><b>Pipa menyempit.</b> Dipakai pada venturimeter dan alat semprot, yang memanfaatkan tekanan rendah di bagian sempit.</li>
+<li><b>Tangki bocor.</b> Untuk menghitung seberapa cepat air keluar dan berapa lama menara air atau tangki bahan bakar habis.</li>
+<li><b>Aliran melewati silinder.</b> Untuk memperkirakan tekanan angin atau arus air pada cerobong, tiang, dan pilar jembatan.</li>
+<li><b>Kavitasi.</b> Pompa dan baling-baling kapal bisa rusak karena gelembung uap yang muncul saat tekanan terlalu rendah.</li>
 </ul></div>
-</div></details><p>Model memakai fluida ideal: tak termampatkan, tanpa kekentalan, aliran tunak. Gambar pipa, tangki, dan silinder adalah skema, sedangkan angka di panel dihitung langsung dari rumus. Kalau tekanan hasil hitung bernilai negatif, fluida sebenarnya sudah menguap (kavitasi) dan rumus Bernoulli tidak berlaku lagi.</p><p style="margin-top:8px">Pintasan keyboard: <kbd>Spasi</kbd> jeda/putar, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ganti simulasi, <kbd>B</kbd> simpan atau hapus pembanding, <kbd>T</kbd> ganti tema.</p></footer>
+</div></details><p>Simulasi ini memakai fluida ideal, artinya air dianggap tidak bisa dimampatkan, tidak kental, dan alirannya tenang. Gambarnya cuma skema, tapi angka di panel dihitung langsung dari rumus. Kalau tekanannya keluar negatif, di dunia nyata air sudah menguap (kavitasi) dan rumus Bernoulli tidak berlaku lagi.</p><p style="margin-top:8px">Pintasan keyboard: <kbd>Spasi</kbd> untuk jeda atau putar, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> untuk pindah simulasi, <kbd>B</kbd> untuk simpan atau hapus pembanding, <kbd>T</kbd> untuk ganti tema.</p></footer>
 
 <script>
 (function(){
@@ -261,10 +283,10 @@ function saveRef(){const m=M(),g=Object.create(m);g.p=Object.assign({},m.p);
   COLLECT=[];try{g.graphs(gctx)}finally{var curves=COLLECT;COLLECT=null}
   S.refs[S.mode]={curves,tiles:(m.cmpTiles?m.cmpTiles(g):g.tiles()).map(t=>({v:t.v,u:t.u}))}}
 function toggleRef(){if(S.refs[S.mode])delete S.refs[S.mode];else saveRef();refreshTools();refreshPanel()}
-function compareBtn(el){const on=!!S.refs[S.mode],b=document.createElement('button');b.type='button';b.className='btn'+(on?' on':'');b.textContent=on?'Hapus pembanding':'Simpan sebagai pembanding';b.title='Simpan kondisi sekarang, lalu ubah angka untuk melihat bedanya (garis putus-putus di grafik dan selisih di kartu hasil)';b.addEventListener('click',toggleRef);el.appendChild(b)}
+function compareBtn(el){const on=!!S.refs[S.mode],b=document.createElement('button');b.type='button';b.className='btn'+(on?' on':'');b.textContent=on?'Hapus pembanding':'Simpan sebagai pembanding';b.title='Simpan kondisi sekarang, lalu ganti angkanya. Bedanya kelihatan di grafik (garis putus-putus) dan di kartu hasil.';b.addEventListener('click',toggleRef);el.appendChild(b)}
 function refreshTools(){const t=$('tools');t.innerHTML='';M().tools(t);compareBtn(t)}
 function switchMode(key,silent){
-  if(!modes[key])return;S.mode=key;const m=M();
+  if(!modes[key])return;S.mode=key;const m=M();document.documentElement.dataset.mode=key;readColors();
   document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===key;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   hideTip();$('ctls').innerHTML='';m.build($('ctls'));refreshTools();
   $('hint').textContent=m.hint;$('lede').textContent=m.lede;cursor('crosshair');
@@ -299,8 +321,8 @@ function frame(ts){
 /* ====================== MODE 1: PIPA MENYEMPIT ====================== */
 const Pipa=modes.pipa={
   def:{v1:2,P1:150,rho:1000,r1:8,r2:3.5,xc:2},L:4,sig:.418,speeds:[.25,.5,1],si:1,paused:reduce,probe:2,hoverGrip:false,drag:false,mouse:false,
-  hint:'Seret titik jingga di dinding pipa untuk mengubah penyempitan. Gerakkan kursor di sepanjang pipa untuk membaca nilai di tiap titik.',
-  lede:'Air mengalir dari kiri ke kanan. Makin sempit pipanya, makin cepat alirannya (kontinuitas), dan makin kecil tekanannya (Bernoulli). Tinggi kolom di atas pipa menunjukkan tekanan di titik itu.',
+  hint:'Seret titik jingga di dinding pipa untuk mengubah seberapa sempit pipanya. Gerakkan kursor di sepanjang pipa untuk melihat nilai di tiap titik.',
+  lede:'Air mengalir dari kiri ke kanan. Di bagian yang sempit, air harus mengalir lebih cepat supaya jumlah air yang lewat tetap sama (kontinuitas), dan karena lebih cepat, tekanannya jadi turun (Bernoulli). Tinggi kolom di atas pipa menunjukkan tekanan di titik itu.',
   init(){this.p=Object.assign({},this.def);const R=rng(7);this.parts=[];for(let i=0;i<150;i++)this.parts.push({x:R()*this.L,f:i===0?0:R()*1.8-.9});this.recalc()},
   resetDefaults(){this.p=Object.assign({},this.def);this.probe=this.p.xc;this.recalc()},
   rAt(x){const p=this.p;return this.r1-(this.r1-this.r2)*Math.exp(-((x-p.xc)*(x-p.xc))/(2*this.sig*this.sig))},
@@ -370,16 +392,16 @@ const Pipa=modes.pipa={
   graphs(c){const[R1,R2]=layout2(),L=this.L,vmax=Math.max.apply(null,this.vs),Pmin=this.Pmin,Pmax=this.Pmax,padP=(Pmax-Pmin||1)*.12;
     plot(c,R1,{title:'Kecepatan v (m/s) di sepanjang pipa x (m)',xs:this.xs,ys:this.vs,xmin:0,xmax:L,ymin:0,ymax:vmax*1.12,color:C.hot,marks:[{x:this.probe,y:this.vAt(this.probe),label:n(this.vAt(this.probe),2)+' m/s',color:C.hot}]});
     plot(c,R2,{title:'Tekanan P (kPa) di sepanjang pipa x (m)',xs:this.xs,ys:this.Ps,xmin:0,xmax:L,ymin:Math.min(Pmin-padP,Pmin<0?Pmin*1.1:Pmin-padP),ymax:Pmax+padP,color:C.accent,neg:true,marks:[{x:this.probe,y:this.PAt(this.probe),label:n(this.PAt(this.probe),1)+' kPa',color:C.accent}]})},
-  tiles(){return[{l:'Kecepatan di bagian sempit',v:n(this.v2,2),u:'m/s',hot:true},{l:'Tekanan di bagian sempit',v:n(this.P2,1),u:'kPa'},{l:'Luas A\u2081 dibanding A\u2082',v:n(this.A1/this.A2,2),u:'\u00D7'},{l:'Tekanan turun sebesar',v:n(this.p.P1-this.P2,1),u:'kPa'}]},
-  status(){if(this.P2<0)return['bad','Tekanan negatif: air menguap (kavitasi), hasil Bernoulli tidak berlaku. Perbesar r\u2082 atau kecilkan v\u2081.'];if(this.P2<20)return['warn','Tekanan di bagian sempit hampir nol. Sedikit lagi penyempitan akan memicu kavitasi.'];return['good','Aliran normal. Tidak ada kavitasi di titik mana pun.']},
+  tiles(){return[{l:'Kecepatan di bagian sempit',v:n(this.v2,2),u:'m/s',hot:true},{l:'Tekanan di bagian sempit',v:n(this.P2,1),u:'kPa'},{l:'Perbandingan luas A\u2081 : A\u2082',v:n(this.A1/this.A2,2),u:'\u00D7'},{l:'Tekanan turun sebanyak',v:n(this.p.P1-this.P2,1),u:'kPa'}]},
+  status(){if(this.P2<0)return['bad','Tekanannya jadi negatif, artinya air menguap (kavitasi) dan rumus Bernoulli sudah tidak berlaku. Perbesar r\u2082 atau kecilkan v\u2081.'];if(this.P2<20)return['warn','Tekanan di bagian sempit hampir nol. Kalau dipersempit sedikit lagi, bisa terjadi kavitasi.'];return['good','Aman, tidak ada kavitasi di titik mana pun.']},
   eqs(){const p=this.p;return[['Kontinuitas','A\u2081v\u2081 = A\u2082v\u2082',`v\u2082 = ${n(p.v1,1)} \u00B7 (${n(p.r1,1)} / ${n(p.r2,1)})\u00B2 = ${n(this.v2,2)} m/s`],['Bernoulli (pipa mendatar)','P\u2082 = P\u2081 + \u00BD\u03C1(v\u2081\u00B2 \u2212 v\u2082\u00B2)',`P\u2082 = ${n(p.P1,1)} + \u00BD \u00B7 ${n(p.rho,0)} \u00B7 (${n(p.v1,1)}\u00B2 \u2212 ${n(this.v2,2)}\u00B2) / 1000 = ${n(this.P2,1)} kPa`]]}
 };
 
 /* ====================== MODE 2: TANGKI BOCOR ====================== */
 const Tangki=modes.tangki={
   def:{h0:2.8,y0:.6,d:8,A:1,g:9.8},speeds:[5,20,60],si:1,paused:reduce,drag:null,wave:0,acc:0,
-  hint:'Seret cincin jingga di dinding untuk memindahkan lubang, dan seret pegangan di permukaan air untuk mengubah tinggi air.',
-  lede:'Air memancar dari lubang di dinding tangki. Kecepatannya ditentukan kedalaman lubang (Torricelli), lalu air jatuh seperti gerak parabola. Coba cari tinggi lubang yang membuat pancaran paling jauh.',
+  hint:'Seret cincin jingga di dinding untuk menggeser lubang, dan seret pegangan di permukaan air untuk mengubah tinggi air.',
+  lede:'Air menyembur dari lubang di dinding tangki. Makin dalam lubangnya, makin kencang semburannya (Torricelli), lalu air jatuh melengkung seperti gerak parabola. Coba geser lubangnya sampai semburan paling jauh.',
   init(){this.p=Object.assign({},this.def);this.drops=[];for(let i=0;i<10;i++)this.drops.push(i/10);this.reset()},
   resetDefaults(){this.p=Object.assign({},this.def);this.reset()},
   reset(){this.h=this.p.h0;this.t=0;this.rebase()},
@@ -396,7 +418,7 @@ const Tangki=modes.tangki={
     this.ctl.g=control(el,{id:'tg-g',label:'Percepatan gravitasi g',unit:'m/s\u00B2',min:1,max:25,step:.01,value:p.g,dec:2,on:v=>{p.g=v;self.rebase();self.touch()}});
     chips(el,[['Bulan 1,62',1.62],['Mars 3,71',3.71],['Bumi 9,8',9.8],['Jupiter 24,8',24.8]],v=>{p.g=v;this.ctl.g.set(v);self.rebase();self.touch()})},
   touch(){refreshPanel();persist()},
-  cmpNote:'awal, pembanding',
+  cmpNote:'pembanding (kondisi awal)',
   cmpTiles(o){const f=Object.create(Tangki);f.p=o.p;f.h=o.p.h0;f.t=0;f.rebase();return f.tiles()},
   tools(el){playBtn(el,this);const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Isi ulang tangki';b.addEventListener('click',()=>{this.reset();refreshPanel()});el.appendChild(b);seg(el,['5\u00D7','20\u00D7','60\u00D7'],this.si,i=>{this.si=i;persist()},'Percepatan waktu')},
   update(dt){this.wave+=dt;for(let i=0;i<this.drops.length;i++)this.drops[i]=(this.drops[i]+dt*.9)%1;
@@ -454,16 +476,16 @@ const Tangki=modes.tangki={
     plot(c,R1,{title:'Tinggi air H (m) di atas lubang terhadap waktu t (s)',xs,ys,xmin:0,xmax:Tf||1,ymin:0,ymax:Ha*1.1+.05,color:C.water,marks:[{x:clamp(tr,0,Tf),y:this.Hh(),label:`${n(this.Hh(),2)} m`,color:C.hot}]});
     const hh=Math.max(this.h,.2),x2=[],y2=[];for(let i=0;i<=N;i++){const y=hh*i/N;x2.push(y);y2.push(2*Math.sqrt(Math.max(0,hh-y)*y))}
     plot(c,R2,{title:'Jangkauan R (m) terhadap tinggi lubang y\u2080 (m)',xs:x2,ys:y2,xmin:0,xmax:hh,ymin:0,ymax:hh*1.1,color:C.accent,marks:[{x:hh/2,y:hh,label:`maks ${n(hh,2)} m`,color:C.good,noGuide:false},{x:p.y0,y:2*Math.sqrt(this.Hh()*p.y0),label:`${n(2*Math.sqrt(this.Hh()*p.y0),2)} m`,color:C.hot}]})},
-  tiles(){const H_=this.Hh(),p=this.p,v=Math.sqrt(2*p.g*H_),a=this.aOf(),te=H_>0?(p.A/a)*Math.sqrt(2*H_/p.g):0;return[{l:'Kecepatan air keluar',v:n(v,2),u:'m/s',hot:true},{l:'Debit',v:n(a*v*1000,1),u:'L/s'},{l:'Jangkauan pancaran',v:n(2*Math.sqrt(H_*p.y0),2),u:'m'},{l:'Sisa waktu sampai air setinggi lubang',v:n(te,0),u:'s'}]},
-  status(){const p=this.p,H_=this.Hh();if(H_<.005)return['warn','Air sudah setinggi lubang, jadi aliran berhenti. Tekan "Isi ulang tangki".'];if(this.aOf()/p.A>.1)return['warn','Lubang cukup besar dibanding tangki, jadi hukum Torricelli kurang teliti.'];const best=Math.abs(p.y0-this.h/2)<.06*this.h;return['good',best?'Lubang berada di setengah tinggi air, jadi jangkauan pancaran paling jauh.':'Aliran normal. Geser lubang ke setengah tinggi air untuk jangkauan maksimum.']},
-  eqs(){const p=this.p,H_=this.Hh(),v=Math.sqrt(2*p.g*H_),a=this.aOf(),te=H_>0?(p.A/a)*Math.sqrt(2*H_/p.g):0;return[['Hukum Torricelli','v = \u221A(2gH)',`v = \u221A(2 \u00B7 ${n(p.g,2)} \u00B7 ${n(H_,2)}) = ${n(v,2)} m/s`],['Debit','Q = a \u00B7 v,  a = \u03C0(d/2)\u00B2',`a = ${n(a*1e4,1)} cm\u00B2,  Q = ${n(a*v*1000,1)} L/s`],['Jangkauan (gerak parabola)','R = 2\u221A(H \u00B7 y\u2080)',`R = 2\u221A(${n(H_,2)} \u00B7 ${n(p.y0,2)}) = ${n(2*Math.sqrt(H_*p.y0),2)} m`],['Waktu sampai air setinggi lubang','t = (A/a)\u221A(2H/g)',`t = (${n(p.A,1)} / ${n(a,4)}) \u00B7 \u221A(2 \u00B7 ${n(H_,2)} / ${n(p.g,2)}) = ${n(te,0)} s`]]}
+  tiles(){const H_=this.Hh(),p=this.p,v=Math.sqrt(2*p.g*H_),a=this.aOf(),te=H_>0?(p.A/a)*Math.sqrt(2*H_/p.g):0;return[{l:'Kecepatan air keluar',v:n(v,2),u:'m/s',hot:true},{l:'Debit',v:n(a*v*1000,1),u:'L/s'},{l:'Jangkauan pancaran',v:n(2*Math.sqrt(H_*p.y0),2),u:'m'},{l:'Sisa waktu sampai air berhenti mengalir',v:n(te,0),u:'s'}]},
+  status(){const p=this.p,H_=this.Hh();if(H_<.005)return['warn','Air sudah setinggi lubang, jadi tidak mengalir lagi. Tekan "Isi ulang tangki" untuk mulai lagi.'];if(this.aOf()/p.A>.1)return['warn','Lubangnya cukup besar dibanding tangki, jadi hasil dari hukum Torricelli kurang teliti.'];const best=Math.abs(p.y0-this.h/2)<.06*this.h;return['good',best?'Lubang ada di setengah tinggi air, jadi semburannya sampai paling jauh.':'Aman. Geser lubang ke setengah tinggi air kalau mau semburan paling jauh.']},
+  eqs(){const p=this.p,H_=this.Hh(),v=Math.sqrt(2*p.g*H_),a=this.aOf(),te=H_>0?(p.A/a)*Math.sqrt(2*H_/p.g):0;return[['Hukum Torricelli','v = \u221A(2gH)',`v = \u221A(2 \u00B7 ${n(p.g,2)} \u00B7 ${n(H_,2)}) = ${n(v,2)} m/s`],['Debit','Q = a \u00B7 v,  a = \u03C0(d/2)\u00B2',`a = ${n(a*1e4,1)} cm\u00B2,  Q = ${n(a*v*1000,1)} L/s`],['Jangkauan (gerak parabola)','R = 2\u221A(H \u00B7 y\u2080)',`R = 2\u221A(${n(H_,2)} \u00B7 ${n(p.y0,2)}) = ${n(2*Math.sqrt(H_*p.y0),2)} m`],['Waktu sampai air berhenti mengalir','t = (A/a)\u221A(2H/g)',`t = (${n(p.A,1)} / ${n(a,4)}) \u00B7 \u221A(2 \u00B7 ${n(H_,2)} / ${n(p.g,2)}) = ${n(te,0)} s`]]}
 };
 
 /* ====================== MODE 3: ALIRAN MELEWATI SILINDER ====================== */
 const Sil=modes.sil={
   def:{U:3,R:50,rho:1000,Pinf:101.3},cx:.36,cy:.5,speeds:[.5,1,2],si:1,paused:reduce,drag:false,off:[0,0],mouse:null,
-  hint:'Seret silinder untuk memindahkannya. Gerakkan kursor di dalam aliran untuk memunculkan vektor kecepatan dan tekanan setempat.',
-  lede:'Aliran seragam melewati silinder. Garis arus menyempit di atas dan bawah silinder, sehingga kecepatan di sana paling besar dan tekanannya paling kecil. Di depan silinder, air berhenti sesaat dan tekanannya paling besar.',
+  hint:'Seret silinder untuk memindahkannya. Gerakkan kursor di dalam aliran untuk melihat panah kecepatan dan tekanan di titik itu.',
+  lede:'Air mengalir lurus lalu bertemu silinder. Di atas dan bawah silinder garis alirnya merapat, jadi di sana aliran paling cepat dan tekanan paling kecil. Di depan silinder air sempat berhenti, jadi tekanannya paling besar.',
   init(){this.p=Object.assign({},this.def);this.parts=[]},
   resetDefaults(){this.p=Object.assign({},this.def);this.cx=.36;this.cy=.5},
   sc(){return W/7},ctr(){return[this.cx*W,this.cy*H]},
@@ -518,8 +540,8 @@ const Sil=modes.sil={
     const i=clamp(Math.round(th/180*N),0,N),pad=(Math.max.apply(null,Ps)-Math.min.apply(null,Ps)||1)*.15;
     plot(c,R1,{title:'Tekanan di permukaan P (kPa) menurut sudut dari titik depan (derajat)',xs,ys:Ps,xmin:0,xmax:180,ymin:Math.min.apply(null,Ps)-pad,ymax:Math.max.apply(null,Ps)+pad,color:C.accent,marks:[{x:th,y:Ps[i],label:`${n(Ps[i],1)} kPa`,color:C.accent}]});
     plot(c,R2,{title:'Kecepatan di permukaan v (m/s) menurut sudut (derajat)',xs,ys:vs,xmin:0,xmax:180,ymin:0,ymax:2*p.U*1.15,color:C.hot,marks:[{x:th,y:vs[i],label:`${n(vs[i],2)} m/s`,color:C.hot}]})},
-  tiles(){const p=this.p;return[{l:'Tekanan stagnasi (depan)',v:n(this.Pat(0),1),u:'kPa'},{l:'Tekanan terendah (atas dan bawah)',v:n(this.Pat(4*p.U*p.U),1),u:'kPa',hot:true},{l:'Kecepatan maksimum di permukaan',v:n(2*p.U,1),u:'m/s'},{l:'Beda tekanan depan dan atas',v:n(this.Pat(0)-this.Pat(4*p.U*p.U),2),u:'kPa'}]},
-  status(){const Pm=this.Pat(4*this.p.U*this.p.U);if(Pm<0)return['bad','Tekanan terendah bernilai negatif: terjadi kavitasi, hasil Bernoulli tidak berlaku. Kecilkan U atau \u03C1.'];if(Pm<15)return['warn','Tekanan terendah hampir nol. Sedikit lagi kecepatan naik akan memicu kavitasi.'];return['good','Aliran normal. Tekanan terendah masih di atas nol.']},
+  tiles(){const p=this.p;return[{l:'Tekanan di depan silinder',v:n(this.Pat(0),1),u:'kPa'},{l:'Tekanan terendah (atas dan bawah)',v:n(this.Pat(4*p.U*p.U),1),u:'kPa',hot:true},{l:'Kecepatan tertinggi di permukaan',v:n(2*p.U,1),u:'m/s'},{l:'Selisih tekanan depan dan atas',v:n(this.Pat(0)-this.Pat(4*p.U*p.U),2),u:'kPa'}]},
+  status(){const Pm=this.Pat(4*this.p.U*this.p.U);if(Pm<0)return['bad','Tekanan terendahnya negatif, jadi terjadi kavitasi dan rumus Bernoulli tidak berlaku. Kecilkan U atau \u03C1.'];if(Pm<15)return['warn','Tekanan terendah hampir nol. Kalau kecepatannya naik sedikit lagi, bisa terjadi kavitasi.'];return['good','Aman, tekanan terendah masih di atas nol.']},
   eqs(){const p=this.p,v2=4*p.U*p.U;return[['Kecepatan di permukaan','v = 2U |sin \u03B8|',`v\u2098\u2090\u2096\u209B = 2 \u00B7 ${n(p.U,1)} = ${n(2*p.U,1)} m/s`],['Bernoulli sepanjang garis arus','P = P\u221E + \u00BD\u03C1(U\u00B2 \u2212 v\u00B2)',`P\u2098\u1D62\u2099 = ${n(p.Pinf,1)} + \u00BD \u00B7 ${n(p.rho,0)} \u00B7 (${n(p.U,1)}\u00B2 \u2212 ${n(v2,1)}) / 1000 = ${n(this.Pat(v2),1)} kPa`]]}
 };
 
