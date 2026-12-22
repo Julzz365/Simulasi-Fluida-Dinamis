@@ -1,14 +1,7 @@
 # SIMULASI FLUIDA DINAMIS
 
 Tugas Fisika Dasar 1
-
 Kelompok 7
-
-## ▶ Coba langsung di browser
-
-**[Buka Lab Fluida Dinamis](https://Julzzz365.github.io/Simulasi-Fluida-Dinamis/)**  (tanpa instal apa pun, bisa dari laptop atau HP)
-
-Dapat di ubah dengan cara tarik sendiri atau ketik angka sendiri, sehingga hasilnya langsung berubah.
 
 ---
 
