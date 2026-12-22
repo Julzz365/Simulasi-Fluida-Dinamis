@@ -2,7 +2,7 @@
 
 **Tugas Fisika Dasar 1 - Kelompok 7**
 
-**Dosen Pengampu : ALDO NOVAZNURSYAH COSTRADA M.Si, S.Si**
+**Dosen Pengampu : ALDO NOVAZNURSYAH COSTRADA S.Si, M.Si**
 
 ## ANGGOTA KELOMPOK
 | No | Nama | NIM | 
