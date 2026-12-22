@@ -1,6 +1,7 @@
-# Simulasi Fluida Dinamis
+# SIMULASI FLUIDA DINAMIS
 
-Tugas Fisika Dasar 1 — Simulasi animasi dengan Python, dengan angka yang bisa dimasukkan sendiri oleh pengguna.
+**Tugas Fisika Dasar 1**
+**Kelompok 7**
 
 Pada program ini menampilkan dua kasus fluida dinamis:
 
