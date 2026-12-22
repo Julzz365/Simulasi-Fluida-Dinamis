@@ -1,23 +1,24 @@
 # Simulasi Fluida Dinamis
 
-Tugas Fisika Dasar 1 — simulasi animasi dengan Python, dengan angka yang bisa dimasukkan sendiri oleh pengguna.
+Tugas Fisika Dasar 1 — Simulasi animasi dengan Python, dengan angka yang bisa dimasukkan sendiri oleh pengguna.
 
-Program menampilkan dua kasus fluida dinamis:
+Pada program ini menampilkan dua kasus fluida dinamis:
 
 | Simulasi | Konsep fisika | 
 |---|---|
 | **1. Tangki bocor** | Hukum Torricelli, gerak parabola |
 | **2. Pipa menyempit** | Persamaan kontinuitas dan persamaan Bernoulli |
+| **3. Silinder** | Aliran seragam melewati silinder |
 
 ## Anggota Kelompok
 
-| No | Nama | NIM | Tugas |
-|---|---|---|---|
-| 1 | *(isi nama)* | *(isi NIM)* | Simulasi tangki bocor (`animasi_tangki`) |
-| 2 | *(isi nama)* | *(isi NIM)* | Simulasi pipa menyempit (`animasi_pipa`) |
-| 3 | *(isi nama)* | *(isi NIM)* | Input pengguna, validasi, dan menu program |
-| 4 | *(isi nama)* | *(isi NIM)* | Dokumentasi (README) dan pengelolaan repositori GitHub |
-| 5 | *(isi nama)* | *(isi NIM)* | Pengujian program dan bahan presentasi |
+| No | Nama | NIM | 
+|---|---|---|
+| 1 | *Muhammad Julanda Azizi* | *2611513021* | 
+| 2 | *Sabrina Aulia* | *2611512025* |
+| 3 | *Nazhifah Zahra Andela* | *2611513023* | 
+| 4 | *Muhammad Daffa' Alfiros* | *2611511009* |
+| 5 | *Muhammad Faiz Sufy* | *2611513013* |
 
 ## Lab Interaktif (versi web)
 
