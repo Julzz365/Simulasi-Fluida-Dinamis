@@ -33,7 +33,7 @@ Pada proyek ini punya dua bagian: **lab interaktif di web** (`index.html`) dan *
 
 Selain program Python, repositori ini punya **lab simulasi** nya di `index.html`: halaman web yang bisa dibuka langsung di browser (tanpa instal apa pun) dan cocok dipakai saat presentasi.
 
-**▶ Klik Link di samping untuk membuka Web Lab Simulasi Fluida Dinamis nya : (https://Julzzz365.github.io/Simulasi-Fluida-Dinamis/)**  (tanpa instal apa pun, bisa dari laptop atau HP)
+**▶ Klik Link di samping untuk membuka Web Lab Simulasi Fluida Dinamis nya : [Buka Lab Fluida Dinamis](https://Julzz365.github.io/Simulasi-Fluida-Dinamis/)**  (tanpa instal apa pun, bisa dari laptop atau HP)
 
 Pada Web Lab Simulasi ini dapat di ubah dengan cara tarik sendiri atau ketik angka sendiri, sehingga hasilnya langsung berubah.
 
