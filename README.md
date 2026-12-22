@@ -3,6 +3,15 @@
 Tugas Fisika Dasar 1
 Kelompok 7
 
+## ANGGOTA KELOMPOK
+| No | Nama | NIM | 
+|---|---|---|
+| 1 | *Muhammad Julanda Azizi* | *2611513021* | 
+| 2 | *Sabrina Aulia* | *2611512025* |
+| 3 | *Nazhifah Zahra Andela* | *2611513023* | 
+| 4 | *Muhammad Daffa' Alfiros* | *2611511009* |
+| 5 | *Muhammad Faiz Sufy* | *2611513013* |
+
 ---
 
 Pada proyek ini punya dua bagian: **lab interaktif di web** (`index.html`) dan **program Python** (`simulasi_fluida.py`). Keduanya menampilkan tiga kasus fluida dinamis:
@@ -12,15 +21,6 @@ Pada proyek ini punya dua bagian: **lab interaktif di web** (`index.html`) dan *
 | **1. Tangki bocor** | Hukum Torricelli, gerak parabola |
 | **2. Pipa menyempit** | Persamaan kontinuitas dan persamaan Bernoulli |
 | **3. Aliran melewati silinder** | Persamaan Bernoulli, tekanan di sekitar benda |
-
-## ANGGOTA KELOMPOK
-| No | Nama | NIM | 
-|---|---|---|
-| 1 | *Muhammad Julanda Azizi* | *2611513021* | 
-| 2 | *Sabrina Aulia* | *2611512025* |
-| 3 | *Nazhifah Zahra Andela* | *2611513023* | 
-| 4 | *Muhammad Daffa' Alfiros* | *2611511009* |
-| 5 | *Muhammad Faiz Sufy* | *2611513013* |
 
 ## LAB SIMULASI (WEB)
 
