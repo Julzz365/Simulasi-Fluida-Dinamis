@@ -71,6 +71,13 @@ def _baris(label, nilai, satuan="", gaya="oranye"):
 # ---------------------------------------------------------------------
 # BAGIAN 1 : INPUT DARI PENGGUNA
 # ---------------------------------------------------------------------
+def _tanya(prompt):
+    """input() dengan warna. Colab/Jupyter menampilkan kode warna di dalam prompt
+    input() sebagai teks mentah, jadi teksnya dicetak dulu lalu input() dipanggil kosong."""
+    print(prompt, end="", flush=True)
+    return input()
+
+
 def minta_angka(label, default, batas_bawah=None, batas_atas=None, satuan=""):
     """Minta satu angka dari pengguna. Ulangi terus sampai valid.
     - ENTER kosong  -> pakai nilai default
@@ -78,7 +85,7 @@ def minta_angka(label, default, batas_bawah=None, batas_atas=None, satuan=""):
     - angka harus LEBIH BESAR dari batas_bawah dan tidak lebih dari batas_atas
     """
     while True:
-        teks = input(f"  {c(label, 'biru')} {c(f'[{default}]', 'abu')} {c(satuan, 'abu')}: ").strip().replace(",", ".")
+        teks = _tanya(f"  {c(label, 'biru')} {c(f'[{default}]', 'abu')} {c(satuan, 'abu')}: ").strip().replace(",", ".")
         if teks == "":
             return float(default)
         try:
@@ -858,7 +865,7 @@ def main():
             print(f"  {c('2', 'oranye')}  Pipa menyempit   {c('(Kontinuitas + Bernoulli)', 'abu')}")
             print(f"  {c('3', 'oranye')}  Aliran melewati silinder  {c('(Bernoulli + tekanan)', 'abu')}")
             print(f"  {c('4', 'oranye')}  Keluar")
-            pilihan = input(c("Pilih menu (1/2/3/4): ", "biru")).strip()
+            pilihan = _tanya(c("Pilih menu (1/2/3/4): ", "biru")).strip()
             if pilihan == "1":
                 p = input_tangki()
                 ringkasan_tangki(p)
