@@ -1,7 +1,8 @@
 # SIMULASI FLUIDA DINAMIS
 
-Tugas Fisika Dasar 1
-Kelompok 7
+**Tugas Fisika Dasar 1 - Kelompok 7**
+
+**Dosen Pengampu : ALDO NOVAZNURSYAH COSTRADA M.Si, S.Si**
 
 ## ANGGOTA KELOMPOK
 | No | Nama | NIM | 
