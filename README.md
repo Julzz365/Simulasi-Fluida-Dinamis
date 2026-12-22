@@ -48,12 +48,12 @@ Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
 
 ![Lab silinder, tema gelap](gambar/lab_silinder_gelap.png)
 
-### Cara membuka
+### CARA BUKA
 
 - **Paling cepat:** unduh repositori ini, lalu klik dua kali `index.html`.
 - **Lewat link (GitHub Pages):** di repositori GitHub, buka **Settings → Pages**, pada *Build and deployment* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**. Setelah satu sampai dua menit, lab bisa dibuka di `https://Julzz365.github.io/Simulasi-Fluida-Dinamis/`.
 
-## Program Python (input lewat terminal)
+## PROGRAM PYTHON (INPUT LEWAT TERMINAL)
 
 ### Tampilan
 
