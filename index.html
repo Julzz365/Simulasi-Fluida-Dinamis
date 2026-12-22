@@ -41,6 +41,7 @@ button,input{font:inherit;color:inherit}
 .lede{color:var(--muted);max-width:78ch;min-height:3em}
 @media (max-width:560px){.brand h1{font-size:21px}.app{padding:14px 14px 32px}}
 
+
 /* warna per simulasi, header berwarna, kartu persamaan di kiri */
 :root[data-mode="tangki"]{--accent:#0b8f6a;--accent2:#2a9d8f}
 :root[data-mode="sil"]{--accent:#7340d8;--accent2:#c026d3}
@@ -66,7 +67,7 @@ button,input{font:inherit;color:inherit}
   <header class="top">
     <div class="brand">
       <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M2 9h10c4 0 6 3 10 3h14M2 29h10c4 0 6-3 10-3h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 19h22m0 0-5-4m5 4-5 4" stroke="var(--hot)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><h1>Lab Fluida Dinamis</h1><p>Fisika Dasar 1 · seret, klik, atau ketik angkanya sendiri</p></div>
+      <div><span class="eyebrow">Praktikum virtual</span><h1>Lab Fluida Dinamis</h1><p>Fisika Dasar 1 · Kelompok 7</p></div>
     </div>
     <button class="icon-btn" id="themeBtn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
@@ -163,20 +164,20 @@ kbd{font:600 11.5px var(--mono);border:1px solid var(--line);border-bottom-width
     <section><h2>Parameter</h2><div id="ctls"></div><button class="ghost" id="resetBtn" type="button">Kembalikan ke nilai awal</button></section>
     <section><h2>Hasil</h2><div class="tiles" id="tiles"></div><p class="status good" id="status"></p></section>
   </aside>
-  <section class="eqcard" aria-label="Persamaan"><h2>Persamaan dengan angkamu</h2><div id="eqs"></div></section>
+  <section class="eqcard" aria-label="Persamaan"><h2>Catatan hitungan (pakai angkamu)</h2><div id="eqs"></div></section>
 </main>
 <footer class="foot"><details class="guide" id="guide" open><summary>Cara pakai, manfaat, dan penerapan</summary><div class="guide-body">
 <div><h3>Cara pakai</h3><ol>
 <li>Pilih dulu simulasinya di tab atas: <b>pipa</b>, <b>tangki</b>, atau <b>silinder</b>.</li>
-<li><b>Seret</b> titik jingganya: penyempitan pipa, lubang tangki, permukaan air, atau silinder.</li>
-<li>Boleh juga <b>ketik angka</b> sendiri di panel Parameter. Hasilnya langsung muncul di kartu Hasil, lengkap dengan persamaannya.</li>
+<li><b>Tarik</b> titik jingganya, entah itu penyempitan pipa, lubang tangki, permukaan air, atau silinder.</li>
+<li>Mau lebih pasti? <b>Ketik angkanya</b> sendiri di panel Parameter. Hasilnya langsung muncul di layar Hasil, lengkap dengan catatan hitungannya.</li>
 <li>Arahkan <b>kursor</b> ke pipa atau aliran air, nanti kelihatan kecepatan dan tekanan di titik itu.</li>
 <li>Mau bandingkan dua kondisi? Tekan <b>Simpan sebagai pembanding</b>, ganti angkanya, lalu lihat garis putus-putus dan selisihnya.</li>
 </ol></div>
 <div><h3>Manfaat</h3><ul>
-<li><b>Lebih gampang paham.</b> Aliran, kecepatan, dan tekanan kelihatan bergerak, jadi tidak cuma rumus di buku.</li>
-<li><b>Bebas coba-coba.</b> Penasaran air diganti minyak, atau tangkinya dibawa ke Bulan? Tinggal ubah angkanya.</li>
-<li><b>Cek hitungan sendiri.</b> Hitung dulu di kertas, lalu cocokkan dengan angka di panel.</li>
+<li><b>Lebih gampang paham.</b> Aliran, kecepatan, dan tekanan kelihatan bergerak, jadi nggak cuma rumus di buku.</li>
+<li><b>Bebas coba-coba.</b> Penasaran gimana kalau airnya diganti minyak, atau tangkinya dibawa ke Bulan? Tinggal ubah angkanya.</li>
+<li><b>Cek hitungan sendiri.</b> Hitung dulu di kertas, terus cocokkan sama angka di layar.</li>
 </ul></div>
 <div><h3>Dipakai untuk apa</h3><ul>
 <li><b>Pipa menyempit.</b> Dipakai pada venturimeter dan alat semprot, yang memanfaatkan tekanan rendah di bagian sempit.</li>
@@ -321,8 +322,8 @@ function frame(ts){
 /* ====================== MODE 1: PIPA MENYEMPIT ====================== */
 const Pipa=modes.pipa={
   def:{v1:2,P1:150,rho:1000,r1:8,r2:3.5,xc:2},L:4,sig:.418,speeds:[.25,.5,1],si:1,paused:reduce,probe:2,hoverGrip:false,drag:false,mouse:false,
-  hint:'Seret titik jingga di dinding pipa untuk mengubah seberapa sempit pipanya. Gerakkan kursor di sepanjang pipa untuk melihat nilai di tiap titik.',
-  lede:'Air mengalir dari kiri ke kanan. Di bagian yang sempit, air harus mengalir lebih cepat supaya jumlah air yang lewat tetap sama (kontinuitas), dan karena lebih cepat, tekanannya jadi turun (Bernoulli). Tinggi kolom di atas pipa menunjukkan tekanan di titik itu.',
+  hint:'Tarik titik jingga di dinding pipa buat mengatur sesempit apa pipanya. Gerakkan kursor di sepanjang pipa, nanti kelihatan nilainya di tiap titik.',
+  lede:'Bayangkan air lewat pipa yang di tengahnya menyempit. Biar jumlah air yang lewat tetap sama, air terpaksa ngebut di bagian sempit itu (kontinuitas). Nah, makin ngebut, tekanannya makin turun (Bernoulli). Tinggi kolom biru di atas pipa nunjukin tekanan di tiap titik.',
   init(){this.p=Object.assign({},this.def);const R=rng(7);this.parts=[];for(let i=0;i<150;i++)this.parts.push({x:R()*this.L,f:i===0?0:R()*1.8-.9});this.recalc()},
   resetDefaults(){this.p=Object.assign({},this.def);this.probe=this.p.xc;this.recalc()},
   rAt(x){const p=this.p;return this.r1-(this.r1-this.r2)*Math.exp(-((x-p.xc)*(x-p.xc))/(2*this.sig*this.sig))},
@@ -400,8 +401,8 @@ const Pipa=modes.pipa={
 /* ====================== MODE 2: TANGKI BOCOR ====================== */
 const Tangki=modes.tangki={
   def:{h0:2.8,y0:.6,d:8,A:1,g:9.8},speeds:[5,20,60],si:1,paused:reduce,drag:null,wave:0,acc:0,
-  hint:'Seret cincin jingga di dinding untuk menggeser lubang, dan seret pegangan di permukaan air untuk mengubah tinggi air.',
-  lede:'Air menyembur dari lubang di dinding tangki. Makin dalam lubangnya, makin kencang semburannya (Torricelli), lalu air jatuh melengkung seperti gerak parabola. Coba geser lubangnya sampai semburan paling jauh.',
+  hint:'Tarik cincin jingga di dinding buat menggeser lubangnya, dan tarik pegangan di permukaan air buat mengubah tinggi airnya.',
+  lede:'Tangki ini bocor di sisinya, jadi airnya menyembur keluar. Makin dalam lubangnya, makin kencang semburannya (Torricelli), terus airnya jatuh melengkung seperti gerak parabola. Coba geser lubangnya, cari posisi yang bikin semburan paling jauh.',
   init(){this.p=Object.assign({},this.def);this.drops=[];for(let i=0;i<10;i++)this.drops.push(i/10);this.reset()},
   resetDefaults(){this.p=Object.assign({},this.def);this.reset()},
   reset(){this.h=this.p.h0;this.t=0;this.rebase()},
@@ -484,8 +485,8 @@ const Tangki=modes.tangki={
 /* ====================== MODE 3: ALIRAN MELEWATI SILINDER ====================== */
 const Sil=modes.sil={
   def:{U:3,R:50,rho:1000,Pinf:101.3},cx:.36,cy:.5,speeds:[.5,1,2],si:1,paused:reduce,drag:false,off:[0,0],mouse:null,
-  hint:'Seret silinder untuk memindahkannya. Gerakkan kursor di dalam aliran untuk melihat panah kecepatan dan tekanan di titik itu.',
-  lede:'Air mengalir lurus lalu bertemu silinder. Di atas dan bawah silinder garis alirnya merapat, jadi di sana aliran paling cepat dan tekanan paling kecil. Di depan silinder air sempat berhenti, jadi tekanannya paling besar.',
+  hint:'Tarik silindernya buat memindahkan posisinya. Gerakkan kursor di dalam aliran, nanti muncul panah kecepatan dan tekanan di titik itu.',
+  lede:'Air mengalir lurus, lalu ketemu silinder di tengah jalan. Di atas dan bawah silinder, garis alirnya jadi rapat, jadi di situ air paling cepat dan tekanannya paling kecil. Sedangkan di depan silinder air sempat berhenti, makanya tekanannya paling besar.',
   init(){this.p=Object.assign({},this.def);this.parts=[]},
   resetDefaults(){this.p=Object.assign({},this.def);this.cx=.36;this.cy=.5},
   sc(){return W/7},ctr(){return[this.cx*W,this.cy*H]},
@@ -562,5 +563,39 @@ function start(d){
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 })();
 </script>
+<style>
+/* ===== tampilan laboratorium ===== */
+:root{--lcd-bg:#06121a;--lcd:#7cf0c9;--lcd-dim:#7fa3b3;--lcd-hot:#ff8a65}
+body{background-color:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+.top{position:relative;overflow:hidden;background:linear-gradient(115deg,#0b1e2b 0%,color-mix(in srgb,var(--accent) 38%,#0b1e2b) 100%);border:1px solid color-mix(in srgb,var(--accent) 50%,#0b1e2b);box-shadow:0 8px 28px -12px color-mix(in srgb,var(--accent) 60%,transparent)}
+.top::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 14px);-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.top .brand h1{color:#fff}.top .brand p{color:#a9c4d3;font-family:var(--mono);font-size:12.5px;letter-spacing:.03em}
+.top .brand svg{color:#7de3f5}
+.eyebrow{display:block;font:600 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#7de3f5;margin-bottom:4px}
+.eyebrow::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;margin-right:8px;animation:led 2s ease-in-out infinite}
+@keyframes led{50%{opacity:.35}}
+.top .icon-btn{position:relative;z-index:1;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
+.tabs{counter-reset:st;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.tabs button{counter-increment:st;display:flex;align-items:center;gap:8px}
+.tabs button::before{content:"0" counter(st);font:600 11px var(--mono);opacity:.6}
+.stage-wrap{border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--surface) 80%,transparent),0 10px 30px -14px rgba(8,25,36,.45)}
+.stage-wrap::after{content:"\25CF  LIVE";position:absolute;top:10px;right:12px;z-index:2;pointer-events:none;font:600 10px var(--mono);letter-spacing:.14em;color:#fff;background:rgba(10,24,34,.78);padding:3px 9px 3px 8px;border-radius:20px}
+.graph-wrap{border-color:color-mix(in srgb,var(--accent) 22%,var(--line));box-shadow:0 8px 24px -16px rgba(8,25,36,.4)}
+.tile{background:var(--lcd-bg);border:1px solid #17394a;box-shadow:inset 0 0 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
+.tile .tl{color:var(--lcd-dim);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.tile .tv{color:var(--lcd);text-shadow:0 0 10px color-mix(in srgb,var(--lcd) 55%,transparent)}
+.tile .tv small{color:var(--lcd-dim);text-shadow:none}
+.tile.hot .tv{color:var(--lcd-hot);text-shadow:0 0 10px rgba(255,138,101,.55)}
+.tile .cmp{color:#9fc0cf;border-top:1px dashed #1f4659;padding-top:5px}
+.status::before{box-shadow:0 0 8px currentColor}
+.panel{box-shadow:0 10px 30px -18px rgba(8,25,36,.5)}
+.panel h2::before,.eqcard h2::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:2px;background:var(--accent);vertical-align:1px}
+.eqcard{background-color:var(--surface);background-image:repeating-linear-gradient(transparent 0 25px,color-mix(in srgb,var(--accent) 10%,transparent) 25px 26px);padding-left:38px;position:relative;border-top:3px solid var(--accent)}
+.eqcard::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--hot) 45%,transparent)}
+.eqcard h2{margin-bottom:14px}
+.ctl-row input[type=range]{filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.guide{box-shadow:0 8px 24px -18px rgba(8,25,36,.4);border-left:3px solid var(--accent)}
+
+</style>
 </body>
 </html>
