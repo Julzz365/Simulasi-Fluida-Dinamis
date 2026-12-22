@@ -34,7 +34,7 @@ Pada Web Lab Simulasi ini dapat di ubah dengan cara tarik sendiri atau ketik ang
 Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
 
 - **Tiga simulasi:** pipa menyempit, tangki bocor, dan aliran melewati silinder.
-- **Bisa diseret dengan mouse:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika.
+- **Bisa di drag langsung:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika.
 - **Bisa diisi angka:** tiap parameter punya slider dan kotak angka. Ketik nilainya langsung kalau mau angka yang tepat.
 - **Kursor sebagai alat ukur:** gerakkan kursor di atas pipa atau aliran untuk membaca kecepatan dan tekanan di titik itu.
 - **Persamaan dengan angka:** panel kanan menampilkan rumus yang sudah diisi nilai dari simulasi, jadi bisa dijelaskan langkah demi langkah.
