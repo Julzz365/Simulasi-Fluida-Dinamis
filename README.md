@@ -4,7 +4,7 @@
 
 **Dosen Pengampu : ALDO NOVAZNURSYAH COSTRADA S.Si, M.Si**
 
-*Repo ini Diperbarui pada 24 Desember 2026. Pada repo terbaru ini membuat tampilan lab web dibuat ulang dan ditambah skenario satu klik, laci grafik, dan mode fokus. Isi tiga simulasinya sama dengan versi yang dipresentasikan. Tampilan yang dipresentasikan masih tersedia di [varian/lab-awal.html]([varian/lab-awal.html](varian/lab-awal.html)).*
+*Repo ini Diperbarui pada 24 Desember 2026. Pada repo terbaru ini membuat tampilan lab web dibuat ulang dan ditambah skenario satu klik, laci grafik, dan mode fokus. Isi tiga simulasinya sama dengan versi yang dipresentasikan. Tampilan yang dipresentasikan masih tersedia di [varian/lab-awal.html](https://Julzz365.github.io/Simulasi-Fluida-Dinamis/varian/lab-awal.html).*
 
 ## ANGGOTA KELOMPOK
 | No | Nama | NIM | 
