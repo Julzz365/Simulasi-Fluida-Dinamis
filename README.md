@@ -1,21 +1,16 @@
-# SIMULASI FLUIDA DINAMIS
+# Simulasi Fluida Dinamis
 
-**Tugas Fisika Dasar 1 - Kelompok 7**
+Tugas Fisika Dasar 1, Kelompok 7: simulasi fluida dinamis dengan angka yang bisa dimasukkan sendiri oleh pengguna.
 
-**Dosen Pengampu : ALDO NOVAZNURSYAH COSTRADA S.Si, M.Si**
+## ▶ Coba langsung di browser
 
-## ANGGOTA KELOMPOK
-| No | Nama | NIM | 
-|---|---|---|
-| 1 | *Muhammad Julanda Azizi* | *2611513021* | 
-| 2 | *Sabrina Aulia* | *2611512025* |
-| 3 | *Nazhifah Zahra Andela* | *2611513023* | 
-| 4 | *Muhammad Daffa' Alfiros* | *2611511009* |
-| 5 | *Muhammad Faiz Sufy* | *2611513013* |
+**[Buka Lab Fluida Dinamis](https://julzz365.github.io/Simulasi-Fluida-Dinamis/)**  (tanpa instal apa pun, bisa dari laptop atau HP)
+
+Seret objeknya dengan mouse atau ketik angka sendiri, dan hasilnya langsung berubah.
 
 ---
 
-Pada proyek ini punya dua bagian: **lab interaktif di web** (`index.html`) dan **program Python** (`simulasi_fluida.py`). Keduanya menampilkan tiga kasus fluida dinamis:
+Proyek ini punya dua bagian: **lab interaktif di web** (`index.html`) dan **program Python** (`simulasi_fluida.py`). Keduanya menampilkan tiga kasus fluida dinamis:
 
 | Simulasi | Konsep fisika |
 |---|---|
@@ -23,18 +18,22 @@ Pada proyek ini punya dua bagian: **lab interaktif di web** (`index.html`) dan *
 | **2. Pipa menyempit** | Persamaan kontinuitas dan persamaan Bernoulli |
 | **3. Aliran melewati silinder** | Persamaan Bernoulli, tekanan di sekitar benda |
 
-## LAB SIMULASI (WEB)
+## Anggota Kelompok
 
-Selain program Python, repositori ini punya **lab simulasi** nya di `index.html`: halaman web yang bisa dibuka langsung di browser (tanpa instal apa pun) dan cocok dipakai saat presentasi.
+| No | Nama | NIM | Tugas |
+|---|---|---|---|
+| 1 | *(isi nama)* | *(isi NIM)* | Simulasi tangki bocor (`animasi_tangki`) |
+| 2 | *(isi nama)* | *(isi NIM)* | Simulasi pipa menyempit (`animasi_pipa`) |
+| 3 | *(isi nama)* | *(isi NIM)* | Input pengguna, validasi, dan menu program |
+| 4 | *(isi nama)* | *(isi NIM)* | Dokumentasi (README) dan pengelolaan repositori GitHub |
+| 5 | *(isi nama)* | *(isi NIM)* | Pengujian program dan bahan presentasi |
 
-**▶ Klik Link di samping untuk membuka Web Lab Simulasi Fluida Dinamis nya : [Buka Lab Fluida Dinamis](https://Julzz365.github.io/Simulasi-Fluida-Dinamis/)**  (tanpa instal apa pun, bisa dari laptop atau HP)
+## Lab Interaktif (versi web)
 
-Pada Web Lab Simulasi ini dapat di ubah dengan cara tarik sendiri atau ketik angka sendiri, sehingga hasilnya langsung berubah.
-
-Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
+Selain program Python, repositori ini punya **lab interaktif** di `index.html`: halaman web yang bisa dibuka langsung di browser (tanpa instal apa pun) dan cocok dipakai saat presentasi.
 
 - **Tiga simulasi:** pipa menyempit, tangki bocor, dan aliran melewati silinder.
-- **Bisa di drag langsung:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika.
+- **Bisa diseret dengan mouse:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika.
 - **Bisa diisi angka:** tiap parameter punya slider dan kotak angka. Ketik nilainya langsung kalau mau angka yang tepat.
 - **Kursor sebagai alat ukur:** gerakkan kursor di atas pipa atau aliran untuk membaca kecepatan dan tekanan di titik itu.
 - **Persamaan dengan angka:** panel kanan menampilkan rumus yang sudah diisi nilai dari simulasi, jadi bisa dijelaskan langkah demi langkah.
@@ -48,12 +47,12 @@ Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
 
 ![Lab silinder, tema gelap](gambar/lab_silinder_gelap.png)
 
-### CARA BUKA
+### Cara membuka
 
 - **Paling cepat:** unduh repositori ini, lalu klik dua kali `index.html`.
-- **Lewat link (GitHub Pages):** di repositori GitHub, buka **Settings → Pages**, pada *Build and deployment* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**. Setelah satu sampai dua menit, lab bisa dibuka di `https://Julzz365.github.io/Simulasi-Fluida-Dinamis/`.
+- **Lewat link (GitHub Pages):** di repositori GitHub, buka **Settings → Pages**, pada *Build and deployment* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**. Setelah satu sampai dua menit, lab bisa dibuka di `https://julzz365.github.io/Simulasi-Fluida-Dinamis/`.
 
-## PROGRAM PYTHON (INPUT LEWAT TERMINAL)
+## Program Python (input lewat terminal)
 
 ### Tampilan
 
@@ -67,15 +66,15 @@ Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
 
 ### Opsi A — Google Colab (tanpa instal apa pun)
 
-Jalankan tiga baris berikut di satu cell Colab :
+Jalankan tiga baris berikut di satu cell Colab (sudah disesuaikan dengan repositori ini):
 
 ```python
-!git clone https://github.com/Julzz365/Simulasi-Fluida-Dinamis.git
+!git clone https://github.com/julzz365/Simulasi-Fluida-Dinamis.git
 %cd Simulasi-Fluida-Dinamis
 %run simulasi_fluida.py
 ```
 
-Ketik angka di kotak input yang muncul, lalu tekan **Play**, sehingga animasi jadi tampil.
+Ketik angka di kotak input yang muncul, lalu tekan **Play** pada animasi yang tampil.
 
 ### Opsi B — Komputer sendiri
 
@@ -86,7 +85,7 @@ pip install -r requirements.txt
 python simulasi_fluida.py
 ```
 
-Jendela animasi akan terbuka dengan tema gelap berwarna. Di jendela itu:
+Jendela animasi akan terbuka dengan tema kertas krem yang sama dengan lab web. Di jendela itu:
 
 - **Slider** di bagian bawah mengubah angka secara langsung (tinggi air, tinggi lubang, diameter, gravitasi; jari-jari, kecepatan, tekanan, massa jenis; ukuran silinder).
 - **Tombol Jeda**, **Ulang**, dan slider **Kecepatan ×** mengatur jalannya animasi. Tombol **spasi** juga untuk jeda.
@@ -96,7 +95,7 @@ Tutup jendelanya untuk kembali ke menu. Teks di terminal berwarna otomatis; mati
 
 > Di VS Code, jalankan lewat **terminal** (`python simulasi_fluida.py`), bukan lewat Interactive Window.
 
-## Cara Pakai
+## Cara Memakai
 
 Program menampilkan menu. Pilih `1` (tangki bocor), `2` (pipa menyempit), atau `3` (aliran melewati silinder), lalu isi angkanya satu per satu. Tekan **ENTER** tanpa mengetik apa pun untuk memakai nilai bawaan (angka dalam tanda kurung siku). Koma desimal (`2,5`) dan titik (`2.5`) sama-sama diterima, dan angka yang tidak masuk akal akan ditolak dengan pesan yang jelas.
 
@@ -141,7 +140,7 @@ Program menampilkan menu. Pilih `1` (tangki bocor), `2` (pipa menyempit), atau `
 
 ## Manfaat dan Penerapan
 
-**Adapun manfaat dari simulasi ini**
+**Manfaat simulasi ini**
 
 - **Memahami konsep.** Aliran, kecepatan, dan tekanan terlihat bergerak, jadi rumus kontinuitas, Bernoulli, dan Torricelli tidak hanya dihafalkan.
 - **Mencoba tanpa alat.** Pertanyaan "bagaimana kalau?" (air diganti minyak, tangki dibawa ke Bulan, pipa dipersempit) dijawab cukup dengan mengubah satu angka.
