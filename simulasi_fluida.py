@@ -220,21 +220,23 @@ def ringkasan_silinder(p):
 
 
 # ---------------------------------------------------------------------
-# BAGIAN 3 : ANIMASI (tema gelap ala "lab", warna = besaran fisika)
+# BAGIAN 3 : ANIMASI (tema buku catatan: kertas krem, tinta hitam, warna = besaran fisika)
 # ---------------------------------------------------------------------
-BG, PANEL, TEKS, GARIS = "#0F2230", "#14303F", "#E6F1F5", "#2B4A5B"
-BIRU, ORANYE, SOFT, DINDING = "#4CC3E0", "#FF8A66", "#B5C9D4", "#C9D5DB"
-AIR = LinearSegmentedColormap.from_list("air", ["#8FDCFA", "#2B8FD9", "#124E8C"])
+BG, PANEL, TEKS, GARIS = "#F3ECDC", "#FFFAEE", "#1C1A16", "#1C1A16"      # kertas krem, tinta hitam
+BIRU, ORANYE, SOFT, DINDING = "#1F4FE0", "#EE4B2B", "#6A6355", "#1C1A16"
+SOROT, GRID, TANAH = "#FFE14D", "#E3D8BC", "#D9CFB6"                      # stabilo kuning, garis kotak, tanah
+AIR = LinearSegmentedColormap.from_list("air", ["#C4D3FF", "#7197F7", "#2F55D6"])
+TEKAN = LinearSegmentedColormap.from_list("tekan", ["#E4EAFF", "#7197F7", "#2F55D6"])
 
 
 def _tema():
     plt.rcParams.update({
         "figure.facecolor": BG, "axes.facecolor": PANEL, "savefig.facecolor": BG,
-        "axes.edgecolor": GARIS, "axes.labelcolor": TEKS, "axes.titlecolor": TEKS,
+        "axes.edgecolor": GARIS, "axes.linewidth": 2.0, "axes.labelcolor": TEKS, "axes.titlecolor": TEKS,
         "xtick.color": SOFT, "ytick.color": SOFT, "text.color": TEKS,
-        "grid.color": GARIS, "grid.alpha": 0.6, "axes.grid": True,
-        "axes.titlesize": 12, "axes.titleweight": "bold", "axes.spines.top": False,
-        "axes.spines.right": False, "font.size": 10,
+        "grid.color": GRID, "grid.alpha": 1.0, "grid.linewidth": 0.9, "axes.grid": True,
+        "axes.titlesize": 12.5, "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "font.size": 10, "font.family": ["DejaVu Sans"],
     })
 
 
@@ -247,8 +249,8 @@ def _slider(fig, kotak, label, lo, hi, nilai):
 
 def _kontrol(fig, S, ulang, y=0.03):
     """Tombol Jeda / Ulang, slider kecepatan, dan tombol spasi untuk jeda."""
-    bp = Button(fig.add_axes((0.68, y, 0.10, 0.045)), "Jeda", color=PANEL, hovercolor=GARIS)
-    br = Button(fig.add_axes((0.80, y, 0.10, 0.045)), "Ulang", color=PANEL, hovercolor=GARIS)
+    bp = Button(fig.add_axes((0.68, y, 0.10, 0.045)), "Jeda", color=PANEL, hovercolor=SOROT)
+    br = Button(fig.add_axes((0.80, y, 0.10, 0.045)), "Ulang", color=PANEL, hovercolor=SOROT)
     for b in (bp, br):
         b.label.set_color(TEKS)
     sp = _slider(fig, (0.68, y + 0.06, 0.25, 0.03), "Kecepatan ×", 0.2, 3.0, 1.0)
@@ -336,13 +338,13 @@ def animasi_tangki(H0, y0, d, A, g, interaktif=False):
     grad = axT.imshow(np.linspace(0, 1, 64)[:, None], cmap=AIR, aspect="auto",
                       extent=(-lebar, 0, 0, 1), zorder=1, alpha=0.95)
     grad.set_clip_path(air)
-    permukaan, = axT.plot([], [], color="#D8F3FF", lw=2.5, zorder=3)
+    permukaan, = axT.plot([], [], color=BIRU, lw=2.5, zorder=3)
     rng = np.random.default_rng(3)
     K = 60
     pos = np.c_[rng.uniform(-lebar + 0.05, -0.05, K), rng.uniform(0.05, 1.0, K)]
     partikel = axT.scatter(pos[:, 0], pos[:, 1], s=10, c="white", alpha=0.55, zorder=2)
     jet_glow, = axT.plot([], [], color=BIRU, lw=11, alpha=0.22, zorder=2, solid_capstyle="round")
-    jet, = axT.plot([], [], color="#CFF1FF", lw=3, zorder=3, solid_capstyle="round")
+    jet, = axT.plot([], [], color=BIRU, lw=3, zorder=3, solid_capstyle="round")
     tetes = axT.scatter([], [], s=30, c=[], cmap="cool", vmin=0, vmax=1, zorder=4)
     cincin = Circle((0, 0), 0.01, fc="none", ec=ORANYE, lw=2, zorder=4); axT.add_patch(cincin)
     jatuh, = axT.plot([], [], "v", color=ORANYE, ms=11, zorder=5)
@@ -366,14 +368,14 @@ def animasi_tangki(H0, y0, d, A, g, interaktif=False):
         S["Harr"] = (np.sqrt(S["H0"]) - (h["a"] / S["A"]) * np.sqrt(S["g"] / 2) * S["t"]) ** 2
         y0_, H0_ = S["y0"], S["H0"]
         celah = min(max(S["d"] / 2, 0.03), y0_ * 0.9)
-        statik.append(axT.add_patch(Rectangle((-lebar - 1, -0.25), 40, 0.25, color="#3B5568", zorder=0)))
+        statik.append(axT.add_patch(Rectangle((-lebar - 1, -0.25), 40, 0.25, color=TANAH, zorder=0)))
         statik.append(axT.add_patch(Rectangle((0, -0.08), h["R0"], 0.08, color=ORANYE, zorder=1)))
         kw = dict(color=DINDING, lw=6, solid_capstyle="round", zorder=5)
         statik.extend(axT.plot([-lebar, -lebar, 0], [atas, 0, 0], **kw))
         statik.extend(axT.plot([0, 0], [0, y0_ - celah], **kw))
         statik.extend(axT.plot([0, 0], [y0_ + celah, atas], **kw))
         if interaktif:                                         # pegangan lubang (bisa diseret)
-            statik.append(axT.add_patch(Circle((0, y0_), 0.08, fc=ORANYE, ec="white", lw=2.5, zorder=8)))
+            statik.append(axT.add_patch(Circle((0, y0_), 0.08, fc=ORANYE, ec=TEKS, lw=2.5, zorder=8)))
         statik.append(axT.text(h["R0"] / 2, -0.2, f"R = {h['R0']:.2f} m", color=ORANYE, ha="center",
                                va="center", fontsize=10, fontweight="bold", zorder=5))
         t, Harr = S["t"], S["Harr"]
@@ -532,8 +534,8 @@ def animasi_pipa(P1_kpa, v1, r1, r2, rho, interaktif=False):
     kav = ax0.text(0.5, 0.88, "", transform=ax0.transAxes, ha="center", va="center", color="white",
                    fontsize=15, fontweight="bold", bbox=dict(boxstyle="round,pad=0.4", fc="#C0392B", ec="none"),
                    zorder=7)
-    grip, = ax0.plot([], [], "o", ms=14, color=ORANYE, mec="white", mew=2.5, zorder=8, visible=interaktif)
-    garis = [a.axvline(0, color="white", lw=1.2, alpha=0.6, zorder=6, visible=False) for a in (ax0, ax1, ax2)]
+    grip, = ax0.plot([], [], "o", ms=14, color=ORANYE, mec=TEKS, mew=2.5, zorder=8, visible=interaktif)
+    garis = [a.axvline(0, color=TEKS, lw=1.2, alpha=0.5, zorder=6, visible=False) for a in (ax0, ax1, ax2)]
     tip = ax0.text(0, 0, "", color=TEKS, fontsize=9, family="monospace", zorder=9, visible=False,
                    bbox=dict(boxstyle="round,pad=0.4", fc=BG, ec=ORANYE, alpha=0.95))
     statik = []
@@ -548,7 +550,7 @@ def animasi_pipa(P1_kpa, v1, r1, r2, rho, interaktif=False):
         r, v, P = fungsi()
         vx, Px = v(xs), P(xs) / 1000
         z = np.tile(Px, (2, 1))
-        im = ax0.imshow(z, cmap="Blues", aspect="auto", extent=(0, L, -ymaks, ymaks), zorder=1,
+        im = ax0.imshow(z, cmap=TEKAN, aspect="auto", extent=(0, L, -ymaks, ymaks), zorder=1,
                         vmin=min(Px.min(), 0) - 0.15 * abs(Px.max()), vmax=Px.max() * 1.05, alpha=0.9)
         statik.append(im)
         # potong gambar tekanan sesuai bentuk pipa
@@ -658,14 +660,14 @@ def animasi_silinder(U, R, rho, Pinf_kpa, interaktif=False):
     Np = 150
     pp = np.c_[rng.uniform(-Dx, Dx, Np), rng.uniform(-Dy, Dy, Np)]
     phi = np.linspace(0, 180, 200)
-    peta = plt.get_cmap("Blues").copy(); peta.set_bad(PANEL)
+    peta = TEKAN.copy(); peta.set_bad(PANEL)
 
     fig = plt.figure(figsize=(12, 6.6 if interaktif else 5.4), dpi=60)
     gs = fig.add_gridspec(2, 2, width_ratios=[1.9, 1], left=0.05, right=0.97, top=0.92,
                           bottom=0.25 if interaktif else 0.1, hspace=0.55, wspace=0.2)
     axC = fig.add_subplot(gs[:, 0]); axP = fig.add_subplot(gs[0, 1]); axS = fig.add_subplot(gs[1, 1])
     axC.set_xlim(-Dx, Dx); axC.set_ylim(-Dy, Dy); axC.set_aspect("equal", adjustable="box"); axC.grid(False)
-    axC.set_title("Aliran ideal melewati silinder: warna partikel = kecepatan, latar = tekanan")
+    axC.set_title("Aliran melewati silinder\n(partikel = kecepatan, latar = tekanan)")
     axC.set_xlabel("x (m)"); axC.set_ylabel("y (m)")
     axP.set_title("Tekanan di permukaan silinder"); axP.set_ylabel("P (kPa)")
     axS.set_title("Kecepatan di permukaan silinder"); axS.set_ylabel("v (m/s)")
@@ -701,12 +703,12 @@ def animasi_silinder(U, R, rho, Pinf_kpa, interaktif=False):
                         cmap=peta, vmin=h["P_min"], vmax=h["P_depan"], aspect="equal", zorder=1, alpha=0.9)
         statik.append(im)
         psi = np.where(dalam, np.nan, U_ * Y * (1 - R_ ** 2 / (X ** 2 + Y ** 2 + 1e-12)))
-        cs = axC.contour(X, Y, psi, levels=np.linspace(-0.95, 0.95, 17) * U_ * Dy, colors="white",
-                         linewidths=0.8, alpha=0.3, zorder=2)
+        cs = axC.contour(X, Y, psi, levels=np.linspace(-0.95, 0.95, 17) * U_ * Dy, colors=TEKS,
+                         linewidths=0.8, alpha=0.25, zorder=2)
         statik.append(cs)
-        statik.append(axC.add_patch(Circle((0, 0), R_, fc="#3B5568", ec=DINDING, lw=4, zorder=5)))
+        statik.append(axC.add_patch(Circle((0, 0), R_, fc=TANAH, ec=DINDING, lw=4, zorder=5)))
         if interaktif:
-            statik.append(axC.add_patch(Circle((0, R_), 0.09 * Rmaks, fc=ORANYE, ec="white", lw=2.5, zorder=8)))
+            statik.append(axC.add_patch(Circle((0, R_), 0.09 * Rmaks, fc=ORANYE, ec=TEKS, lw=2.5, zorder=8)))
         axC.set_xlim(-Dx, Dx); axC.set_ylim(-Dy, Dy); axC.set_aspect("equal", adjustable="box")
         sin2 = np.sin(np.radians(phi)) ** 2
         Ps = Pinf / 1000 + 0.5 * rho_ * U_ ** 2 * (1 - 4 * sin2) / 1000

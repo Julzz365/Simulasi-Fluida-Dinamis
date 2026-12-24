@@ -1,192 +1,356 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LAB FLUIDA DINAMIS</title>
-<meta name="claude:search" content="Laboratorium fluida dinamis interaktif untuk Fisika Dasar. Pengguna menyeret bagian pipa, lubang tangki, atau silinder dengan mouse dan mengubah angka lewat slider, lalu melihat kecepatan, tekanan, dan grafik berubah langsung. Tampilannya bersih seperti alat ukur laboratorium, dengan tema terang dan gelap. Mirip simulasi PhET untuk persamaan Bernoulli, kontinuitas, dan hukum Torricelli.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LAB FLUIDA DINAMIS · Kelompok 7</title>
+<meta name="description" content="Lab simulasi fluida dinamis, Fisika Dasar 1, Kelompok 7. Satu layar, semua angka bisa diubah.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..900&family=DM+Sans:wght@400..700&family=DM+Mono:wght@400;500&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* Rencana: lembar kerja laboratorium berwarna abu kebiruan, satu aksen biru-hijau untuk kontrol, jingga-merah khusus untuk hal yang bisa diseret. Angka hasil ukur besar dan bermonospace. */
-:root{--bg:#edf1f3;--surface:#fff;--stage:#f8fafb;--ink:#0f2230;--muted:#566b79;--line:#d5dde2;--grid:#e4eaee;--accent:#0e7490;--accent-ink:#ffffff;--hot:#e4572e;--good:#238b5b;--warn:#b8690c;--water:#3f8fe0;--wall:#2c3e4b;--display:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;--body:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a171f;--surface:#112431;--stage:#0d1f2a;--ink:#e7f1f6;--muted:#8ba4b3;--line:#223a48;--grid:#17303d;--accent:#4cc3e0;--accent-ink:#06222c;--hot:#ff7a55;--good:#4cc38a;--warn:#f0a43a;--water:#5ea8f5;--wall:#9bb4c3;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0a171f;--surface:#112431;--stage:#0d1f2a;--ink:#e7f1f6;--muted:#8ba4b3;--line:#223a48;--grid:#17303d;--accent:#4cc3e0;--accent-ink:#06222c;--hot:#ff7a55;--good:#4cc38a;--warn:#f0a43a;--water:#5ea8f5;--wall:#9bb4c3;color-scheme:dark}
+/* Satu layar penuh: simulasi di tengah, kontrol dan hasil di samping, grafik dan rumus di laci bawah.
+   Palet hangat (hitam arang atau krem) dengan satu warna menyala per percobaan. Kanvas membaca warna dari :root. */
+:root{
+  --bg:#f3ecdc;--surface:#fffdf6;--stage:#fffaee;--ink:#1c1a16;--muted:#6a6355;--line:#1c1a16;--soft:#d9cfb6;--grid:#eadfc4;
+  --accent:#1f4fe0;--accent-ink:#fff;--hl:#ffe14d;--hot:#ee4b2b;--good:#0f7a55;--warn:#a85f00;--water:#3a6df0;--wall:#1c1a16;
+  --sf:var(--surface);--sf2:var(--bg);--bd:var(--soft);--shadow:4px 4px 0 var(--ink);
+  --ui:"DM Sans",system-ui,sans-serif;--disp:"Fraunces",Georgia,"Times New Roman",serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;--hand:"Caveat","Segoe Print","Comic Sans MS",cursive;
+  --lw:clamp(280px,23vw,340px);--rw:clamp(260px,21vw,310px);--dh:290px;color-scheme:light}
+:root[data-mode="tangki"]{--accent:#0b8a5a}
+:root[data-mode="sil"]{--accent:#d4247c}
+:root[data-theme="dark"]{--bg:#1b2420;--surface:#232e29;--stage:#1e2824;--ink:#f1ecdc;--muted:#a9b3a6;--line:#f1ecdc;--soft:#3b4a43;--grid:#2c3a34;--accent:#7fb2ff;--accent-ink:#0f1a14;--hl:#ffd84a;--hot:#ff8a5c;--good:#7fe0b0;--warn:#ffc060;--water:#7fb2ff;--wall:#f1ecdc;--shadow:4px 4px 0 #000;color-scheme:dark}
+:root[data-theme="dark"][data-mode="tangki"]{--accent:#79e3ae}
+:root[data-theme="dark"][data-mode="sil"]{--accent:#ff8fc4}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
-h1,h2,p{margin:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:400 14.5px/1.5 var(--ui);-webkit-font-smoothing:antialiased;overflow:hidden}
+h1,h2,h3,p{margin:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.guide summary{text-transform:uppercase;letter-spacing:.05em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+
+.app{height:100dvh;display:grid;grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px;transition:grid-template-columns .3s}
+.app.focus{grid-template-columns:0 minmax(0,1fr) 0}
+.app.focus .side{opacity:0;pointer-events:none;overflow:hidden;padding:0;border-width:0}
+
+/* atas */
+.top{grid-column:1/-1;display:flex;align-items:center;gap:16px;min-height:44px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{flex:none;width:34px;height:34px;border-radius:11px;background:var(--accent);display:grid;place-items:center;transition:background .3s}
+.mark svg{width:18px;height:18px;fill:var(--accent-ink)}
+.brand b{display:block;font:800 19px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.brand small{display:block;margin-top:3px;font:400 12px var(--mono);color:var(--muted);white-space:nowrap}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;margin:0 auto}
+.tabs button{display:flex;align-items:center;gap:8px;padding:7px 18px 7px 12px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 14px var(--ui);cursor:pointer;transition:background .2s,color .2s}
+.tabs button::before{content:attr(data-n);font:500 11.5px var(--mono);opacity:.7}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.tabs button[aria-selected="true"]::before{opacity:.65}
+.tools-r{display:flex;gap:6px}
+.ib{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;color:var(--ink)}
+.ib:hover{background:var(--sf2)}
+.ib[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* samping */
+.side{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px 18px 16px;overflow:auto;min-height:0;transition:opacity .2s}
+.eh{display:flex;align-items:baseline;gap:12px}
+#expNo{font:800 44px/1 var(--disp);color:var(--accent);letter-spacing:-.02em}
+.eh h2{font:700 21px/1.1 var(--disp)}
+.lede{margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.sec{margin:20px 0 10px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--bd)}
+.ctl{margin-bottom:15px}
+.ctl label{display:block;font:500 13px var(--ui);margin-bottom:5px}
+.ctl-row{display:flex;align-items:center;gap:12px}
+.ctl-row input[type=range]{flex:1;min-width:0;height:22px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent;--p:50%}
+.ctl-row input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}
+.ctl-row input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}
+.ctl-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent);transition:box-shadow .15s}
+.ctl-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ctl-row input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 40%,transparent)}
+.num{display:flex;align-items:baseline;gap:5px;flex:none}
+.num input{width:78px;height:30px;border:1px solid var(--bd);border-radius:9px;background:var(--sf2);padding:0 8px;font:500 13px var(--mono);text-align:right}
+.num input:focus-visible{outline:none;border-color:var(--accent)}
+.num span{width:34px;font:400 11.5px var(--mono);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 16px}
+.chips button{padding:3px 11px;border:1px solid var(--bd);border-radius:999px;background:transparent;color:var(--muted);font:500 12px var(--ui);cursor:pointer}
+.chips button:hover{border-color:var(--accent);color:var(--ink)}
+.ghost{width:100%;height:36px;border:1px dashed var(--line);border-radius:11px;background:transparent;color:var(--muted);font:500 13px var(--ui);cursor:pointer;margin-top:4px}
+.ghost:hover{border-color:var(--accent);color:var(--ink)}
+
+.tile{padding:13px 0 12px;border-top:1px solid var(--bd)}
+.tile:first-child{border-top:0;padding-top:2px}
+.tl{display:block;font:400 12.5px/1.3 var(--ui);color:var(--muted)}
+.tv{display:block;margin-top:3px;font:700 38px/1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tv.sm{font-size:24px;padding:5px 0}
+.tv small{font:400 13px var(--mono);color:var(--muted);margin-left:7px;letter-spacing:0}
+.tile.hot .tv{color:var(--accent)}
+.tile .cmp{display:block;margin-top:5px;font:400 11.5px/1.35 var(--mono);color:var(--muted)}
+.status{margin-top:12px;display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:13px;background:var(--sf2);font:500 13px/1.45 var(--ui)}
+.status::before{content:"";flex:none;width:9px;height:9px;margin-top:6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}
+.status.warn::before{background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 25%,transparent)}
+.status.bad{background:color-mix(in srgb,var(--hot) 16%,var(--sf2))}
+.status.bad::before{background:var(--hot);box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 30%,transparent)}
+
+/* tengah */
+.mid{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.stage-wrap{position:relative;flex:1;min-height:0;border-radius:20px;background:var(--stage);border:1px solid var(--bd);overflow:hidden}
+.stage-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage{touch-action:none;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 11px;font:500 12px/1.5 var(--mono);display:flex;flex-direction:column;white-space:nowrap;z-index:3}
+.tip[hidden]{display:none}
+.tip b{font-weight:600;color:var(--accent)}
+
+.bar{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hint{max-width:100%;text-align:center;font:400 13px/1.4 var(--ui);color:var(--muted);padding:0 8px}
+.dock{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:5px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;max-width:100%}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.btn,.dr{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:0;border-radius:11px;background:var(--sf2);color:var(--ink);font:500 13px var(--ui);cursor:pointer;white-space:nowrap}
+.btn:hover,.dr:hover{background:color-mix(in srgb,var(--ink) 14%,var(--sf2))}
+.btn.on,.dr[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg{display:inline-flex;gap:2px;padding:2px;background:var(--sf2);border-radius:12px}
+.seg button{height:30px;padding:0 11px;border:0;border-radius:9px;background:transparent;font:500 12.5px var(--mono);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sep{width:1px;height:20px;background:var(--bd);margin:0 4px}
+
+.drawer{height:0;overflow:hidden;background:var(--sf);border:0 solid var(--bd);border-radius:20px;transition:height .3s cubic-bezier(.2,.8,.2,1);position:relative;flex:none}
+.app[data-pane="grafik"] .drawer,.app[data-pane="hitung"] .drawer,.app[data-pane="panduan"] .drawer{height:var(--dh);border-width:1px}
+#closeDrawer{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:10px;border:0;background:var(--sf2);cursor:pointer;color:var(--muted);font:500 18px/1 var(--ui);z-index:2}
+#closeDrawer:hover{color:var(--ink)}
+.pane{display:none;height:100%;overflow:auto;padding:16px 20px 18px}
+.app[data-pane="grafik"] #pGrafik,.app[data-pane="hitung"] #pHitung,.app[data-pane="panduan"] #pPanduan{display:block}
+.graph-wrap{position:relative;border-radius:14px;background:var(--stage);border:1px solid var(--bd);overflow:hidden;width:100%}
+.graph-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 34px;padding-right:34px}
+.eq b{display:block;font:700 15px var(--disp);margin-bottom:2px;color:var(--accent)}
+.eq code{display:block;font:400 13px/1.65 var(--mono);overflow-wrap:anywhere}
+.eq code.sub{color:var(--muted)}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 34px;padding-right:34px}
+.pg h3{font:700 15px var(--disp);margin-bottom:8px;color:var(--accent)}
+.pg ol,.pg ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}
+.pg li{margin-bottom:5px}
+.crew{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.crew span{padding:3px 11px;border:1px solid var(--bd);border-radius:999px;font:500 12.5px var(--ui)}
+.pg .fine{font-size:12.5px;color:var(--muted);margin-top:8px}
+kbd{font:500 11.5px var(--mono);background:var(--sf2);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.mnav{display:none}
+
+/* ponsel dan layar sempit */
+@media (max-width:979px){
+  body{overflow:auto}
+  .app{display:flex;flex-direction:column;height:auto;min-height:100dvh;padding:10px;gap:10px}
+  .top{flex-wrap:wrap;gap:10px}
+  .tabs{order:3;width:100%;margin:0}.tabs button{flex:1;justify-content:center;padding:8px 6px}
+  .tools-r{margin-left:auto}
+  .brand small{display:none}
+  .mid{flex:none}
+  .stage-wrap{flex:none;height:clamp(300px,46dvh,460px)}
+  .dock .dr,.dock .sep{display:none}
+  .mnav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;position:sticky;top:0;z-index:5;background:var(--bg)}
+  .mnav button{flex:none;height:36px;padding:0 15px;border:1px solid var(--bd);border-radius:999px;background:var(--sf);font:500 13px var(--ui);cursor:pointer}
+  .mnav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .side{display:none;overflow:visible}
+  .app[data-pane="kontrol"] .left,.app[data-pane="hasil"] .right{display:block}
+  .drawer{height:auto!important;border:0;background:none;border-radius:0;overflow:visible;transition:none}
+  .pane{height:auto;padding:14px 4px}
+  #closeDrawer{display:none}
+  .app.focus{grid-template-columns:none}
+  #focusBtn{display:none}
+  #eqs,.pg{padding-right:0}
+}
+@media (max-width:979px){.app[data-pane="grafik"] #pGrafik,.app[data-pane="hitung"] #pHitung,.app[data-pane="panduan"] #pPanduan{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:16px 14px}}
+
+/* ===== buku catatan: kertas krem bertitik, tinta hitam, bayangan keras ===== */
+body{background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1px,transparent 1.2px);background-size:22px 22px}
+.app{gap:16px;padding:14px 18px 18px}
+.brand b{font:900 24px/1 var(--disp);text-transform:uppercase;letter-spacing:-.01em}
+.brand b em{font-style:normal;background:var(--hl);color:#1c1a16;padding:0 7px 2px;margin:0 1px;display:inline-block;transform:rotate(-1.5deg)}
+.brand small{font:500 12px var(--mono)}
+.mark{border:2.5px solid var(--line);border-radius:50%;background:var(--hl);box-shadow:2px 2px 0 var(--line)}
+.mark svg{fill:#1c1a16}
+.tabs{background:none;border:0;padding:0;gap:10px}
+.tabs button{padding:7px 16px 7px 8px;background:var(--surface);border:2.5px solid var(--line);border-radius:12px;font:700 14.5px var(--ui);color:var(--ink);box-shadow:3px 3px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.tabs button::before{content:attr(data-n);font:900 17px var(--disp);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--line);opacity:1}
+.tabs button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+.tabs button[aria-selected="true"]::before{background:var(--hl);color:#1c1a16;opacity:1}
+.ib{border:2.5px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:2px 2px 0 var(--line)}
+.ib:hover{background:var(--hl);color:#1c1a16}
+.ib:active{transform:translate(2px,2px);box-shadow:none}
+.ib[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.side,.stage-wrap,.drawer{border:2.5px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.side{background:var(--surface);padding:18px 18px 16px}
+.stage-wrap{background:var(--stage)}
+.app.focus .side{box-shadow:none}
+#expNo{font:900 56px/.8 var(--disp);color:var(--accent);letter-spacing:-.02em}
+.eh{align-items:flex-end}
+.eh h2{font:900 23px/1.02 var(--disp);text-transform:uppercase;letter-spacing:-.01em}
+.lede{font-size:14px;color:var(--ink);padding-left:12px;border-left:5px solid var(--accent);margin-top:12px}
+.sec{font:900 12px var(--mono);letter-spacing:.12em;color:var(--ink);margin:20px 0 12px}
+.sec::after{height:0;background:none;border-top:2.5px dotted var(--soft)}
+.ctl label{font-weight:700;font-size:13.5px}
+.ctl-row input[type=range]{--p:50%}
+.ctl-row input[type=range]::-webkit-slider-runnable-track{height:8px;border:2px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface) var(--p))}
+.ctl-row input[type=range]::-moz-range-track{height:6px;border:2px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface) var(--p))}
+.ctl-row input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px;border:2.5px solid var(--line);background:var(--accent);box-shadow:2px 2px 0 var(--line)}
+.ctl-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2.5px solid var(--line);background:var(--accent);box-shadow:2px 2px 0 var(--line)}
+.ctl-row input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 var(--line);transform:translate(2px,2px)}
+.num input{border:2.5px solid var(--line);border-radius:8px;background:var(--bg);height:32px;width:78px}
+.num input:focus-visible{background:var(--hl);color:#1c1a16}
+.chips button{border:2px solid var(--line);color:var(--ink);font-weight:600}
+.chips button:hover{background:var(--hl);color:#1c1a16;border-color:var(--line)}
+.ghost{border:2.5px dashed var(--line);border-radius:10px;font-weight:700;color:var(--ink)}
+.ghost:hover{background:var(--hl);color:#1c1a16;border-style:solid;border-color:var(--line)}
+.tile{border:2.5px solid var(--line);border-radius:12px;padding:10px 13px 11px;background:var(--bg);box-shadow:3px 3px 0 var(--line);margin-bottom:12px}
+.tile:first-child{padding-top:10px;border-top:2.5px solid var(--line)}
+.tl{font:500 12px/1.3 var(--mono);margin-bottom:4px}
+.tv{font:900 31px/1.05 var(--disp)}
+.tile.hot .tv{background:linear-gradient(transparent 58%,var(--hl) 58% 92%,transparent 92%);color:var(--ink);width:max-content;max-width:100%}
+:root[data-theme="dark"] .tile.hot .tv{background:none;color:var(--hot)}
+.tile .cmp{border-top:2px dotted var(--soft);padding-top:5px}
+.status{margin-top:4px;padding:10px 13px;border:2.5px solid var(--line);border-left-width:12px;border-radius:10px;background:var(--surface);font:600 13.5px/1.45 var(--ui)}
+.status::before{display:none}
+.status.good,.status{border-left-color:var(--good)}
+.status.warn{border-left-color:var(--warn)}
+.status.bad{border-left-color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,var(--surface))}
+.tip{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);border-radius:8px}
+.tip b{color:var(--accent)}
+.hint{position:relative;max-width:640px;background:var(--hl);color:#1c1a16;font:700 19px/1.1 var(--hand);padding:7px 16px 9px;border-radius:3px 12px 4px 10px;transform:rotate(-.6deg);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+.hint::before{content:"";position:absolute;top:-8px;left:50%;width:64px;height:16px;margin-left:-32px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.12);transform:rotate(2deg)}
+.dock{background:var(--surface);border:2.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px}
+.btn,.dr{height:34px;border:2.5px solid var(--line);border-radius:10px;background:var(--surface);font:700 13px var(--ui);box-shadow:2px 2px 0 var(--line)}
+.btn:hover,.dr:hover{background:var(--hl);color:#1c1a16}
+.btn:active,.dr:active{transform:translate(2px,2px);box-shadow:none}
+.btn.on,.dr[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg{border:2.5px solid var(--line);border-radius:10px;padding:0;gap:0;overflow:hidden;background:var(--surface);box-shadow:2px 2px 0 var(--line)}
+.seg button{height:29px;border-radius:0;border-right:2.5px solid var(--line);font-weight:500}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sep{background:var(--soft)}
+.drawer{background:var(--surface);border-width:0;box-shadow:none}
+.app[data-pane="grafik"] .drawer,.app[data-pane="hitung"] .drawer,.app[data-pane="panduan"] .drawer{border-width:2.5px;box-shadow:var(--shadow)}
+.ctl{margin-bottom:11px}.chips{margin-bottom:12px}.lede{font-size:13.5px;line-height:1.5}
+#closeDrawer{border:2px solid var(--line);border-radius:50%;background:var(--hl);color:#1c1a16}
+.graph-wrap{border:2.5px solid var(--line);border-radius:12px;background:var(--stage)}
+#pHitung{padding:16px 22px 18px 62px;background-color:var(--surface);background-image:repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--accent) 18%,transparent) 27px 28px);position:relative}
+#pHitung::before{content:"";position:sticky;display:block;float:left;margin-left:-20px;height:0}
+.eq b{font:700 14.5px var(--ui);color:var(--ink)}
+.eq code{font-weight:500}
+.pg h3{font:900 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.crew span{border:2px solid var(--line)}
+kbd{border:2px solid var(--line);background:var(--surface)}
+a.lnk{color:var(--accent);font-weight:700}
+.scen{display:flex;flex-direction:column;gap:9px}
+.scen button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px 9px;border:2.5px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:3px 3px 0 var(--line);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.scen button b{font:700 14px var(--ui)}
+.scen button span{font:500 12px/1.35 var(--mono);color:var(--muted);margin-top:1px}
+.scen button:hover{background:var(--hl);color:#1c1a16;transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line)}
+.scen button:hover span{color:#1c1a16}
+.scen button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+.scen button[disabled]{opacity:.55;pointer-events:none}
+.story{display:none}
+@media (min-width:980px) and (max-height:900px){.scen button span{display:none}.scen{gap:7px}.scen button{padding:7px 12px}}
+.mnav button{border:2.5px solid var(--line);border-radius:10px;background:var(--surface);font-weight:700;box-shadow:2px 2px 0 var(--line)}
+.mnav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--line)}
+.mnav{background:none}
+@media (max-width:979px){.app{padding:10px 12px 18px}.tabs button{padding:6px 6px;justify-content:center}.tabs button::before{width:24px;height:24px;font-size:14px}.brand b{font-size:20px}.app[data-pane="grafik"] #pGrafik,.app[data-pane="hitung"] #pHitung,.app[data-pane="panduan"] #pPanduan{border-radius:16px}.hint{font-size:18px}}
+
+/* layar pendek: laci tidak boleh menelan simulasi */
+:root{--dh:clamp(170px,31vh,290px)}
+.stage-wrap{min-height:200px}
+.mid{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.app[data-pane="grafik"] .drawer,.app[data-pane="hitung"] .drawer,.app[data-pane="panduan"] .drawer{overflow-y:auto}
+@media (min-width:980px){.app:not([data-pane=""]) .hint{display:none}.app:not([data-pane=""]) .bar{gap:0}}
+@media (min-width:980px) and (max-height:760px){.dock{flex-wrap:nowrap;padding:4px}.dock .btn,.dock .dr{height:30px;padding:0 10px;font-size:12.5px;white-space:nowrap}.hint{font-size:17px}}
 </style>
 </head>
 <body>
+<div class="app" id="app" data-pane="">
 
-<style>
-.app{max-width:1240px;margin:0 auto;padding:20px 20px 40px;display:flex;flex-direction:column;gap:16px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand svg{flex:none;color:var(--accent)}
-.brand h1{font:700 26px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
-.brand p{color:var(--muted);font-size:13px}
-.icon-btn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer}
-.icon-btn:hover{border-color:var(--accent)}
-.tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;align-self:flex-start;max-width:100%;overflow-x:auto}
-.tabs button{border:0;background:transparent;padding:9px 16px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
-.lede{color:var(--muted);max-width:78ch;min-height:3em}
-@media (max-width:560px){.brand h1{font-size:21px}.app{padding:14px 14px 32px}}
-
-
-/* warna per simulasi, header berwarna, kartu persamaan di kiri */
-:root[data-mode="tangki"]{--accent:#0b8f6a;--accent2:#2a9d8f}
-:root[data-mode="sil"]{--accent:#7340d8;--accent2:#c026d3}
-:root[data-mode="pipa"]{--accent2:#3b82f6}
-:root:not([data-mode]){--accent2:#3b82f6}
-@media (prefers-color-scheme:dark){:root[data-mode="tangki"]:not([data-theme="light"]){--accent:#3ddc9f}:root[data-mode="sil"]:not([data-theme="light"]){--accent:#b794ff}}
-:root[data-mode="tangki"][data-theme="dark"]{--accent:#3ddc9f}
-:root[data-mode="sil"][data-theme="dark"]{--accent:#b794ff}
-.top{padding:16px 20px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 20%,var(--surface)) 0%,color-mix(in srgb,var(--accent2) 12%,var(--surface)) 55%,color-mix(in srgb,var(--hot) 12%,var(--surface)) 100%);transition:background .3s,border-color .3s}
-.tabs button{transition:background .2s,color .2s}
-.tabs button[aria-selected="true"]{box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 45%,transparent)}
-.lab>.panel{grid-column:2;grid-row:1 / span 2}
-.lab>.left{grid-column:1;grid-row:1}
-.eqcard{grid-column:1;grid-row:2;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:16px 18px}
-.eqcard h2{font:700 13px/1.2 var(--body);color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.07em}
-#eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 28px}
-#eqs .eq{margin:0}
-.panel{border-top:3px solid var(--accent)}
-@media (max-width:960px){.lab>.panel,.lab>.left,.eqcard{grid-column:1;grid-row:auto}}
-@media (max-width:560px){.top{padding:12px 14px}}
-</style>
-<div class="app">
   <header class="top">
     <div class="brand">
-      <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M2 9h10c4 0 6 3 10 3h14M2 29h10c4 0 6-3 10-3h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 19h22m0 0-5-4m5 4-5 4" stroke="var(--hot)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><span class="eyebrow">Praktikum virtual</span><h1>Lab Fluida Dinamis</h1><p>Fisika Dasar 1 · Kelompok 7</p></div>
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 4.5 10.2 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10.2 12 2 12 2Z"/></svg></span>
+      <div><b>Lab <em>Fluida</em> Dinamis</b><small>Fisika Dasar 1 &middot; Kelompok 7</small></div>
     </div>
-    <button class="icon-btn" id="themeBtn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
-    </button>
+    <nav class="tabs" role="tablist" aria-label="Pilih percobaan">
+      <button role="tab" id="tab-pipa" data-mode="pipa" data-n="01" aria-selected="true" aria-controls="panel">Pipa</button>
+      <button role="tab" id="tab-tangki" data-mode="tangki" data-n="02" aria-selected="false" tabindex="-1" aria-controls="panel">Tangki</button>
+      <button role="tab" id="tab-sil" data-mode="sil" data-n="03" aria-selected="false" tabindex="-1" aria-controls="panel">Silinder</button>
+    </nav>
+    <div class="tools-r">
+      <button class="ib" id="focusBtn" type="button" aria-pressed="false" aria-label="Mode fokus: sembunyikan panel samping" title="Fokus (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="ib" id="fsBtn" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></button>
+      <button class="ib" id="themeBtn" type="button" aria-label="Ganti tema gelap atau terang" title="Ganti tema (T)"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    </div>
   </header>
-  <nav class="tabs" role="tablist" aria-label="Pilih simulasi">
-    <button role="tab" id="tab-pipa" data-mode="pipa" aria-selected="true" aria-controls="panel">Pipa menyempit</button>
-    <button role="tab" id="tab-tangki" data-mode="tangki" aria-selected="false" tabindex="-1" aria-controls="panel">Tangki bocor</button>
-    <button role="tab" id="tab-sil" data-mode="sil" aria-selected="false" tabindex="-1" aria-controls="panel">Silinder</button>
-  </nav>
-  <p class="lede" id="lede"></p>
-</div>
 
-<style>
-.lab{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:20px;max-width:1240px;margin:0 auto;padding:0 20px;align-items:start}
-.left{display:flex;flex-direction:column;gap:12px;min-width:0}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.hint{color:var(--muted);font-size:13px;flex:1 1 280px;display:flex;gap:8px;align-items:flex-start}
-.hint::before{content:"";flex:none;width:9px;height:9px;margin-top:6px;border-radius:50%;background:var(--hot)}
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);background:var(--surface);border-radius:9px;font-weight:600;font-size:13px;cursor:pointer}
-.btn:hover{border-color:var(--accent)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:transparent;height:32px;padding:0 11px;font:600 12.5px var(--mono);color:var(--muted);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.stage-wrap,.graph-wrap{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stage-wrap{height:clamp(340px,46vw,470px)}
-.stage-wrap canvas,.graph-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#stage{touch-action:none;cursor:crosshair}
-.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 6px 24px rgba(8,25,36,.18);font:500 12px/1.55 var(--mono);display:flex;flex-direction:column;white-space:nowrap}
-.tip[hidden]{display:none}
-.tip b{font-weight:600;color:var(--accent)}
-@media (max-width:960px){.lab{grid-template-columns:minmax(0,1fr);padding:0 14px}}
-</style>
-<main class="lab">
-  <section class="left" aria-label="Simulasi">
-    <div class="toolbar"><p class="hint" id="hint"></p><div class="tools" id="tools"></div></div>
-    <div class="stage-wrap" id="stageWrap"><canvas id="stage" role="img" aria-label="Animasi simulasi fluida"></canvas><div class="tip" id="tip" hidden></div></div>
-    <div class="graph-wrap" id="graphWrap"><canvas id="graph" role="img" aria-label="Grafik hasil simulasi"></canvas></div>
-  </section>
-
-<style>
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column}
-.panel section{padding:16px 18px;border-top:1px solid var(--line)}
-.panel section:first-child{border-top:0}
-.panel h2{font:700 13px/1.2 var(--body);color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.07em}
-.ctl{margin-bottom:12px}
-.ctl label{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
-.ctl-row{display:flex;align-items:center;gap:12px}
-.ctl-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:22px;margin:0;cursor:pointer}
-.num{display:flex;align-items:center;gap:6px;flex:none}
-.num input{width:74px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font:500 13px var(--mono);text-align:right}
-.num input:focus-visible{border-color:var(--accent)}
-.num span{width:38px;font:500 12px var(--mono);color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
-.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
-.chips button:hover{border-color:var(--accent);color:var(--ink)}
-.ghost{width:100%;height:36px;border:1px dashed var(--line);background:transparent;border-radius:9px;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer}
-.ghost:hover{border-color:var(--accent);color:var(--ink)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg);min-width:0}
-.tl{display:block;font-size:12px;color:var(--muted);line-height:1.3;margin-bottom:4px}
-.tv{display:block;font:600 24px/1.1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.tv.sm{font-size:17px;padding:4px 0}
-.tv small{font:500 12px var(--mono);color:var(--muted);margin-left:4px;letter-spacing:0}
-.tile.hot .tv{color:var(--hot)}
-.status{margin-top:12px;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:flex-start;border:1px solid}
-.status::before{content:"";flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:currentColor}
-.status.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,transparent);background:color-mix(in srgb,var(--good) 9%,transparent)}
-.status.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
-.status.bad{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 45%,transparent);background:color-mix(in srgb,var(--hot) 10%,transparent)}
-.eq{margin-bottom:12px}.eq:last-child{margin-bottom:0}
-.eq b{display:block;font-size:13px;margin-bottom:3px}
-.eq code{display:block;font:500 12.5px/1.6 var(--mono);color:var(--ink);overflow-wrap:anywhere}
-.eq code.sub{color:var(--muted)}
-.foot{max-width:1240px;margin:20px auto 0;padding:0 20px;color:var(--muted);font-size:13px}
-.foot p{max-width:90ch}
-.guide{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.guide summary{cursor:pointer;padding:13px 18px;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.guide summary::-webkit-details-marker{display:none}
-.guide summary::after{content:"Buka";font:600 12px var(--mono);color:var(--muted)}
-.guide[open] summary::after{content:"Tutup"}
-.guide summary:hover{color:var(--accent)}
-.guide-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;padding:4px 18px 18px}
-.guide h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-.guide ol,.guide ul{margin:0;padding-left:20px;font-size:14px;line-height:1.55;color:var(--ink)}
-.guide li{margin-bottom:5px}
-.guide li b{font-weight:700}
-.cmp{display:block;margin-top:5px;font:500 11.5px/1.3 var(--mono);color:var(--muted)}
-.btn.on{border-color:var(--accent);color:var(--accent)}
-kbd{font:600 11.5px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface)}
-</style>
-  <aside class="panel" id="panel" role="tabpanel" aria-label="Pengaturan dan hasil">
-    <section><h2>Parameter</h2><div id="ctls"></div><button class="ghost" id="resetBtn" type="button">Kembalikan ke nilai awal</button></section>
-    <section><h2>Hasil</h2><div class="tiles" id="tiles"></div><p class="status good" id="status"></p></section>
+  <aside class="side left" id="panel" role="tabpanel" aria-label="Kontrol percobaan">
+    <div class="eh"><span id="expNo">01</span><h2 id="expName">Pipa menyempit</h2></div>
+    <p class="lede" id="lede"></p>
+    <div class="sec">Atur sendiri</div>
+    <div id="ctls"></div>
+    <button class="ghost" id="resetBtn" type="button">Kembali ke angka awal</button>
   </aside>
-  <section class="eqcard" aria-label="Persamaan"><h2>Catatan hitungan (pakai angkamu)</h2><div id="eqs"></div></section>
-</main>
-<footer class="foot"><details class="guide" id="guide" open><summary>Cara pakai, manfaat, dan penerapan</summary><div class="guide-body">
-<div><h3>Cara pakai</h3><ol>
-<li>Pilih dulu simulasinya di tab atas: <b>pipa</b>, <b>tangki</b>, atau <b>silinder</b>.</li>
-<li><b>Tarik</b> titik jingganya, entah itu penyempitan pipa, lubang tangki, permukaan air, atau silinder.</li>
-<li>Mau lebih pasti? <b>Ketik angkanya</b> sendiri di panel Parameter. Hasilnya langsung muncul di layar Hasil, lengkap dengan catatan hitungannya.</li>
-<li>Arahkan <b>kursor</b> ke pipa atau aliran air, nanti kelihatan kecepatan dan tekanan di titik itu.</li>
-<li>Mau bandingkan dua kondisi? Tekan <b>Simpan sebagai pembanding</b>, ganti angkanya, lalu lihat garis putus-putus dan selisihnya.</li>
-</ol></div>
-<div><h3>Manfaat</h3><ul>
-<li><b>Lebih gampang paham.</b> Aliran, kecepatan, dan tekanan kelihatan bergerak, jadi nggak cuma rumus di buku.</li>
-<li><b>Bebas coba-coba.</b> Penasaran gimana kalau airnya diganti minyak, atau tangkinya dibawa ke Bulan? Tinggal ubah angkanya.</li>
-<li><b>Cek hitungan sendiri.</b> Hitung dulu di kertas, terus cocokkan sama angka di layar.</li>
-</ul></div>
-<div><h3>Dipakai untuk apa</h3><ul>
-<li><b>Pipa menyempit.</b> Dipakai pada venturimeter dan alat semprot, yang memanfaatkan tekanan rendah di bagian sempit.</li>
-<li><b>Tangki bocor.</b> Untuk menghitung seberapa cepat air keluar dan berapa lama menara air atau tangki bahan bakar habis.</li>
-<li><b>Aliran melewati silinder.</b> Untuk memperkirakan tekanan angin atau arus air pada cerobong, tiang, dan pilar jembatan.</li>
-<li><b>Kavitasi.</b> Pompa dan baling-baling kapal bisa rusak karena gelembung uap yang muncul saat tekanan terlalu rendah.</li>
-</ul></div>
-</div></details><p>Simulasi ini memakai fluida ideal, artinya air dianggap tidak bisa dimampatkan, tidak kental, dan alirannya tenang. Gambarnya cuma skema, tapi angka di panel dihitung langsung dari rumus. Kalau tekanannya keluar negatif, di dunia nyata air sudah menguap (kavitasi) dan rumus Bernoulli tidak berlaku lagi.</p><p style="margin-top:8px">Pintasan keyboard: <kbd>Spasi</kbd> untuk jeda atau putar, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> untuk pindah simulasi, <kbd>B</kbd> untuk simpan atau hapus pembanding, <kbd>T</kbd> untuk ganti tema.</p></footer>
 
+  <main class="mid" aria-label="Simulasi">
+    <div class="stage-wrap" id="stageWrap"><canvas id="stage" role="img" aria-label="Animasi simulasi fluida"></canvas><div class="tip" id="tip" hidden></div></div>
+    <div class="bar">
+      <p class="hint" id="hint"></p>
+      <div class="dock">
+        <div class="tools" id="tools"></div>
+        <span class="sep"></span>
+        <button class="dr" type="button" data-pane="grafik" aria-pressed="false">Grafik</button>
+        <button class="dr" type="button" data-pane="hitung" aria-pressed="false">Hitungan</button>
+        <button class="dr" type="button" data-pane="panduan" aria-pressed="false">Panduan</button>
+      </div>
+    </div>
+    <nav class="mnav" aria-label="Bagian halaman">
+      <button type="button" data-pane="kontrol" aria-pressed="true">Kontrol</button>
+      <button type="button" data-pane="hasil" aria-pressed="false">Hasil</button>
+      <button type="button" data-pane="grafik" aria-pressed="false">Grafik</button>
+      <button type="button" data-pane="hitung" aria-pressed="false">Hitungan</button>
+      <button type="button" data-pane="panduan" aria-pressed="false">Panduan</button>
+    </nav>
+    <section class="drawer" id="drawer">
+      <button id="closeDrawer" type="button" aria-label="Tutup laci">&times;</button>
+      <div class="pane" id="pGrafik"><div class="graph-wrap" id="graphWrap"><canvas id="graph" role="img" aria-label="Grafik hasil simulasi"></canvas></div></div>
+      <div class="pane" id="pHitung"><div id="eqs"></div></div>
+      <div class="pane" id="pPanduan"><div class="pg">
+        <div><h3>Cara pakai</h3><ol>
+          <li>Pilih percobaan di bagian atas.</li>
+          <li>Tarik titik jingga di simulasi: penyempitan pipa, lubang tangki, permukaan air, atau silinder.</li>
+          <li>Mau angka yang pas? Geser slider atau ketik di kotaknya.</li>
+          <li>Gerakkan kursor di atas air untuk membaca kecepatan dan tekanan di titik itu.</li>
+          <li>Tekan "Simpan sebagai pembanding", ubah satu angka, lalu lihat selisihnya.</li>
+        </ol></div>
+        <div><h3>Dipakai di dunia nyata</h3><ul>
+          <li>Pipa menyempit: venturimeter untuk mengukur debit, semprotan, karburator.</li>
+          <li>Tangki bocor: menghitung berapa lama menara air atau tangki bensin habis.</li>
+          <li>Silinder: angin dan arus air menekan cerobong, tiang, dan pilar jembatan.</li>
+          <li>Kavitasi: gelembung uap merusak baling-baling kapal dan pompa.</li>
+        </ul></div>
+        <div><h3>Kelompok 7</h3>
+          <div class="crew"><span>Muhammad Julanda Azizi</span><span>Sabrina Aulia</span><span>Nazhifah Zahra Andela</span><span>Muhammad Daffa' Alfiros</span><span>Muhammad Faiz Sufy</span></div>
+          <p class="fine">Tampilan lain: <a class="lnk" href="varian/lab-studio.html">Studio</a> &middot; <a class="lnk" href="varian/lab-kebun.html">Kebun</a> &middot; <a class="lnk" href="varian/lab-retro.html">Retro</a> &middot; <a class="lnk" href="varian/lab-taman-air.html">Taman air</a></p>
+          <p class="fine">Dosen pengampu: Aldo Novaznursyah Costrada, M.Si., S.Si.</p>
+          <p class="fine">Model memakai fluida ideal: air tidak bisa dimampatkan, tidak kental, dan alirannya tenang. Tekanan negatif berarti air asli sudah menguap (kavitasi) dan rumus Bernoulli tidak berlaku lagi.</p>
+          <p class="fine"><kbd>Spasi</kbd> jeda &middot; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pindah percobaan &middot; <kbd>B</kbd> pembanding &middot; <kbd>F</kbd> fokus &middot; <kbd>T</kbd> tema</p>
+        </div>
+      </div></div>
+    </section>
+  </main>
+
+  <aside class="side right" aria-label="Hasil ukur">
+    <div class="sec" style="margin-top:2px">Hasil ukur</div>
+    <div id="tiles"></div>
+    <p class="status good" id="status"></p>
+    <div class="sec">Coba skenario</div>
+    <div class="scen" id="scen"></div>
+  </aside>
+</div>
 <script>
 (function(){
 'use strict';
@@ -202,7 +366,7 @@ function rampRGB(t){t=clamp(t,0,1)*3;const i=Math.min(2,Math.floor(t)),f=t-i,a=R
 function ramp(t,al){const c=rampRGB(t);return al==null?`rgb(${c[0]},${c[1]},${c[2]})`:`rgba(${c[0]},${c[1]},${c[2]},${al})`}
 function niceTicks(min,max,cnt){const span=(max-min)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log10(raw))),nm=raw/mag,step=(nm<1.5?1:nm<3?2:nm<7?5:10)*mag,out=[];for(let v=Math.ceil(min/step-1e-9)*step;v<=max+1e-9;v+=step)out.push(+v.toFixed(10));return out}
 function tickFmt(t,ts){const st=ts.length>1?Math.abs(ts[1]-ts[0]):1;return n(t,st>=1?0:Math.min(2,Math.ceil(-Math.log10(st))))}
-function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function rr(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 let C={};
 function readColors(){const s=getComputedStyle(document.documentElement),g=k=>s.getPropertyValue(k).trim();C={stage:g('--stage'),surface:g('--surface'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),accent:g('--accent'),hot:g('--hot'),good:g('--good'),warn:g('--warn'),water:g('--water'),wall:g('--wall')}}
 function arrow(c,x1,y1,x2,y2,color,w,head){w=w||2;head=head||9;const a=Math.atan2(y2-y1,x2-x1);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*head*.6,y2-Math.sin(a)*head*.6);c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(a-.42),y2-head*Math.sin(a-.42));c.lineTo(x2-head*Math.cos(a+.42),y2-head*Math.sin(a+.42));c.closePath();c.fill()}
@@ -286,8 +450,10 @@ function saveRef(){const m=M(),g=Object.create(m);g.p=Object.assign({},m.p);
 function toggleRef(){if(S.refs[S.mode])delete S.refs[S.mode];else saveRef();refreshTools();refreshPanel()}
 function compareBtn(el){const on=!!S.refs[S.mode],b=document.createElement('button');b.type='button';b.className='btn'+(on?' on':'');b.textContent=on?'Hapus pembanding':'Simpan sebagai pembanding';b.title='Simpan kondisi sekarang, lalu ganti angkanya. Bedanya kelihatan di grafik (garis putus-putus) dan di kartu hasil.';b.addEventListener('click',toggleRef);el.appendChild(b)}
 function refreshTools(){const t=$('tools');t.innerHTML='';M().tools(t);compareBtn(t)}
+const HEAD={pipa:['01','Pipa menyempit'],tangki:['02','Tangki bocor'],sil:['03','Aliran melewati silinder']};
+function setHead(k){$('expNo').textContent=HEAD[k][0];$('expName').textContent=HEAD[k][1]}
 function switchMode(key,silent){
-  if(!modes[key])return;S.mode=key;const m=M();document.documentElement.dataset.mode=key;readColors();
+  if(!modes[key])return;S.mode=key;const m=M();document.documentElement.dataset.mode=key;readColors();setHead(key);
   document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===key;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   hideTip();$('ctls').innerHTML='';m.build($('ctls'));refreshTools();
   $('hint').textContent=m.hint;$('lede').textContent=m.lede;cursor('crosshair');
@@ -315,15 +481,15 @@ new ResizeObserver(fit).observe($('stageWrap'));new ResizeObserver(fit).observe(
 let last=0;
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;const m=M();
-  if(W>0&&H>0){m.update(dt);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);m.draw(ctx);gctx.setTransform(dpr,0,0,dpr,0,0);gctx.clearRect(0,0,GW,GH);const rf=S.refs[S.mode];GHOST=rf?rf.curves:null;GHOST_I=0;m.graphs(gctx);GHOST=null}
   requestAnimationFrame(frame);
+  try{if(W>0&&H>0){m.update(dt);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);m.draw(ctx);gctx.setTransform(dpr,0,0,dpr,0,0);gctx.clearRect(0,0,GW,GH);const rf=S.refs[S.mode];GHOST=rf?rf.curves:null;GHOST_I=0;m.graphs(gctx);GHOST=null}}catch(err){GHOST=null;console.error(err)}
 }
 
 /* ====================== MODE 1: PIPA MENYEMPIT ====================== */
 const Pipa=modes.pipa={
   def:{v1:2,P1:150,rho:1000,r1:8,r2:3.5,xc:2},L:4,sig:.418,speeds:[.25,.5,1],si:1,paused:reduce,probe:2,hoverGrip:false,drag:false,mouse:false,
   hint:'Tarik titik jingga di dinding pipa buat mengatur sesempit apa pipanya. Gerakkan kursor di sepanjang pipa, nanti kelihatan nilainya di tiap titik.',
-  lede:'Bayangkan air lewat pipa yang di tengahnya menyempit. Biar jumlah air yang lewat tetap sama, air terpaksa ngebut di bagian sempit itu (kontinuitas). Nah, makin ngebut, tekanannya makin turun (Bernoulli). Tinggi kolom biru di atas pipa nunjukin tekanan di tiap titik.',
+  lede:'Bayangkan air lewat pipa yang di tengahnya menyempit. Biar jumlah air yang lewat tetap sama, air terpaksa ngebut di bagian sempit itu (kontinuitas). Nah, makin ngebut, tekanannya makin turun (Bernoulli). Tinggi kolom di atas pipa nunjukin tekanan di tiap titik.',
   init(){this.p=Object.assign({},this.def);const R=rng(7);this.parts=[];for(let i=0;i<150;i++)this.parts.push({x:R()*this.L,f:i===0?0:R()*1.8-.9});this.recalc()},
   resetDefaults(){this.p=Object.assign({},this.def);this.probe=this.p.xc;this.recalc()},
   rAt(x){const p=this.p;return this.r1-(this.r1-this.r2)*Math.exp(-((x-p.xc)*(x-p.xc))/(2*this.sig*this.sig))},
@@ -561,41 +727,57 @@ function start(d){
   switchMode(key,true);requestAnimationFrame(frame);persist();
 }
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+
+/* ===== skenario satu klik ===== */
+(function(){
+const SC={
+ pipa:[
+  {t:'Selang taman dipencet',d:'Ujung selang menyempit, air ngebut',s:'Ujung selang dipencet. Lubangnya mengecil, jadi air keluar jauh lebih cepat. Tekanan turun, tapi masih aman.',v:{'pipa-r1':4,'pipa-r2':1.2,'pipa-v1':1,'pipa-P1':150}},
+  {t:'Hampir kavitasi',d:'Tekanan jatuh sampai negatif',s:'Pipa dibikin sangat sempit. Tekanan di leher jatuh di bawah nol, artinya air mulai menguap jadi gelembung.',v:{'pipa-r1':8,'pipa-r2':1.5,'pipa-v1':2,'pipa-P1':150}},
+  {t:'Minyak, bukan air',d:'Fluida lebih ringan',s:'Massa jenis turun ke 800. Penurunan tekanan jadi lebih kecil dibanding air di pipa yang sama.',v:{'pipa-rho':800,'pipa-r1':8,'pipa-r2':2.5,'pipa-v1':5}}],
+ tangki:[
+  {t:'Tangki di Bulan',d:'g = 1,62 m/s\u00B2',s:'Gravitasi Bulan cuma seperenam Bumi. Semburan keluar lebih pelan dan tangki habis lebih lama.',v:{'tg-g':1.62}},
+  {t:'Lubang paling pas',d:'Jangkauan maksimum',s:'Lubang ditaruh di setengah tinggi air. Posisi ini menghasilkan semburan terjauh, sekitar 4 m.',v:{'tg-h0':4,'tg-y0':2,'tg-d':8}},
+  {t:'Bocor halus',d:'Lubang kecil, tangki lebar',s:'Lubang 2 cm di tangki lebar. Air menetes lama sekali sebelum habis.',v:{'tg-h0':3,'tg-y0':.5,'tg-d':2,'tg-A':5}}],
+ sil:[
+  {t:'Sungai deras',d:'U = 7 m/s',s:'Arus naik jadi 7 m/s. Tekanan di atas dan bawah silinder anjlok.',v:{'sl-U':7}},
+  {t:'Udara, bukan air',d:'\u03C1 = 1,2 kg/m\u00B3',s:'Fluidanya udara dan alirannya kencang. Kecepatan di silinder sama tinggi, tapi selisih tekanannya kecil sekali.',v:{'sl-rho':1.2,'sl-U':8}},
+  {t:'Kavitasi di silinder',d:'Tekanan terendah negatif',s:'Tekanan jauh diturunkan ke 50 kPa dan arus dikencangkan. Di atas silinder tekanan jadi negatif, air menguap.',v:{'sl-P':50,'sl-U':6}}]};
+let busy=false;
+function render(){const k=S.mode,box=$('scen');box.innerHTML='';SC[k].forEach(sc=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b>'+sc.t+'</b><span>'+sc.d+'</span>';b.addEventListener('click',()=>run(sc));box.appendChild(b)});}
+function run(sc){
+  if(busy)return;busy=true;const box=$('scen');box.querySelectorAll('button').forEach(b=>b.disabled=true);
+  M().resetDefaults();switchMode(S.mode,true);
+  $('hint').textContent=sc.s;
+  const keys=Object.keys(sc.v),els=keys.map(id=>document.getElementById(id));
+  const from=els.map(e=>+e.value),to=keys.map((id,i)=>{const e=els[i];return Math.max(+e.min,Math.min(+e.max,sc.v[id]))});
+  const N=reduce?1:46;let f=0;
+  (function step(){f++;const t=f/N,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    els.forEach((el,i)=>{const stp=+el.step||.01;let v=from[i]+(to[i]-from[i])*(f>=N?1:e);v=Math.round(v/stp)*stp;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))});
+    if(f<N)requestAnimationFrame(step);else{busy=false;box.querySelectorAll('button').forEach(b=>b.disabled=false);persist()}})();
+}
+const _sm=switchMode;switchMode=function(){const r=_sm.apply(this,arguments);try{render()}catch(e){console.error(e)}return r};
+render();
+})();
+})();
+
+/* ===== tata letak aplikasi: panel, laci, layar penuh ===== */
+(function(){
+ const app=document.getElementById('app'),mq=matchMedia('(min-width:980px)');
+ const pb=[...document.querySelectorAll('[data-pane]')];
+ function setPane(p){app.dataset.pane=p||'';pb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.pane===(p||'')?'true':'false'))}
+ document.querySelectorAll('.dr[data-pane]').forEach(b=>b.addEventListener('click',()=>setPane(app.dataset.pane===b.dataset.pane?'':b.dataset.pane)));
+ document.querySelectorAll('.mnav [data-pane]').forEach(b=>b.addEventListener('click',()=>setPane(b.dataset.pane)));
+ document.getElementById('closeDrawer').addEventListener('click',()=>setPane(''));
+ function sync(){const p=app.dataset.pane||'';if(mq.matches){if(p==='kontrol'||p==='hasil')setPane('')}else if(!p)setPane('kontrol')}
+ mq.addEventListener('change',sync);sync();
+ const focusBtn=document.getElementById('focusBtn');
+ function focusMode(on){app.classList.toggle('focus',on);focusBtn.setAttribute('aria-pressed',on)}
+ focusBtn.addEventListener('click',()=>focusMode(!app.classList.contains('focus')));
+ document.getElementById('fsBtn').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
+ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(e.key==='f'||e.key==='F')focusMode(!app.classList.contains('focus'));if(e.key==='Escape')setPane('')});
+ setInterval(()=>document.querySelectorAll('input[type=range]').forEach(r=>{r.style.setProperty('--p',((r.value-r.min)/((r.max-r.min)||1)*100)+'%')}),120);
 })();
 </script>
-<style>
-/* ===== tampilan laboratorium ===== */
-:root{--lcd-bg:#06121a;--lcd:#7cf0c9;--lcd-dim:#7fa3b3;--lcd-hot:#ff8a65}
-body{background-color:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
-.top{position:relative;overflow:hidden;background:linear-gradient(115deg,#0b1e2b 0%,color-mix(in srgb,var(--accent) 38%,#0b1e2b) 100%);border:1px solid color-mix(in srgb,var(--accent) 50%,#0b1e2b);box-shadow:0 8px 28px -12px color-mix(in srgb,var(--accent) 60%,transparent)}
-.top::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 14px);-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
-.top .brand h1{color:#fff}.top .brand p{color:#a9c4d3;font-family:var(--mono);font-size:12.5px;letter-spacing:.03em}
-.top .brand svg{color:#7de3f5}
-.eyebrow{display:block;font:600 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#7de3f5;margin-bottom:4px}
-.eyebrow::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;margin-right:8px;animation:led 2s ease-in-out infinite}
-@keyframes led{50%{opacity:.35}}
-.top .icon-btn{position:relative;z-index:1;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
-.tabs{counter-reset:st;background:var(--surface);box-shadow:0 1px 0 var(--line)}
-.tabs button{counter-increment:st;display:flex;align-items:center;gap:8px}
-.tabs button::before{content:"0" counter(st);font:600 11px var(--mono);opacity:.6}
-.stage-wrap{border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--surface) 80%,transparent),0 10px 30px -14px rgba(8,25,36,.45)}
-.stage-wrap::after{content:"\25CF  LIVE";position:absolute;top:10px;right:12px;z-index:2;pointer-events:none;font:600 10px var(--mono);letter-spacing:.14em;color:#fff;background:rgba(10,24,34,.78);padding:3px 9px 3px 8px;border-radius:20px}
-.graph-wrap{border-color:color-mix(in srgb,var(--accent) 22%,var(--line));box-shadow:0 8px 24px -16px rgba(8,25,36,.4)}
-.tile{background:var(--lcd-bg);border:1px solid #17394a;box-shadow:inset 0 0 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
-.tile .tl{color:var(--lcd-dim);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
-.tile .tv{color:var(--lcd);text-shadow:0 0 10px color-mix(in srgb,var(--lcd) 55%,transparent)}
-.tile .tv small{color:var(--lcd-dim);text-shadow:none}
-.tile.hot .tv{color:var(--lcd-hot);text-shadow:0 0 10px rgba(255,138,101,.55)}
-.tile .cmp{color:#9fc0cf;border-top:1px dashed #1f4659;padding-top:5px}
-.status::before{box-shadow:0 0 8px currentColor}
-.panel{box-shadow:0 10px 30px -18px rgba(8,25,36,.5)}
-.panel h2::before,.eqcard h2::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:2px;background:var(--accent);vertical-align:1px}
-.eqcard{background-color:var(--surface);background-image:repeating-linear-gradient(transparent 0 25px,color-mix(in srgb,var(--accent) 10%,transparent) 25px 26px);padding-left:38px;position:relative;border-top:3px solid var(--accent)}
-.eqcard::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--hot) 45%,transparent)}
-.eqcard h2{margin-bottom:14px}
-.ctl-row input[type=range]{filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
-.guide{box-shadow:0 8px 24px -18px rgba(8,25,36,.4);border-left:3px solid var(--accent)}
-
-</style>
 </body>
 </html>

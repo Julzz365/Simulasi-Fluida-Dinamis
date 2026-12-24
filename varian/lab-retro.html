@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB FLUIDA DINAMIS · Kelompok 7</title>
+<meta name="description" content="Simulasi fluida dinamis untuk Fisika Dasar 1, Kelompok 7, dalam tampilan komputer jadul.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500..700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Komputer kantor tahun 90-an: desktop berwarna, jendela abu-abu bertepi timbul, layar hitam untuk simulasi.
+   Warna kanvas dibaca dari variabel di :root, jadi layar simulasi tetap gelap di tema siang maupun malam. */
+:root{
+  --desk:#0f8f8f;--tb1:#0a1f8f;--tb2:#2f86d6;
+  --stage:#0b1118;--surface:#17222d;--ink:#e6f2ff;--muted:#86a0b5;--line:#2b3d4c;--grid:#142230;
+  --accent:#38e1ff;--accent-ink:#04222a;--hot:#ffa51f;--good:#46e08a;--warn:#ffb020;--water:#3aa0ff;--wall:#cfe3f2;
+  --chrome:#c0c0c0;--raise:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;--sunk:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;
+  --ui:Tahoma,Verdana,"Segoe UI",sans-serif;--pix:"Pixelify Sans","Courier New",monospace;--lcd:VT323,"Courier New",monospace;--mono:"Courier New",ui-monospace,Menlo,monospace;color-scheme:light}
+:root[data-mode="tangki"]{--accent:#a6ff4d;--accent-ink:#112200;--tb1:#0b5a2b;--tb2:#2aa86a}
+:root[data-mode="sil"]{--accent:#ff6bd6;--accent-ink:#2a0620;--tb1:#5b1380;--tb2:#c0409e}
+:root[data-theme="dark"]{--desk:#1b1740}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#1b1740}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--desk);color:#000;font:400 14px/1.45 var(--ui);padding-bottom:64px;
+  background-image:linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25% 75%,rgba(255,255,255,.06) 75%),linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25% 75%,rgba(255,255,255,.06) 75%);background-size:6px 6px;background-position:0 0,3px 3px}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.desk{max-width:1280px;margin:0 auto;padding:22px 18px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:start}
+.win{background:var(--chrome);box-shadow:var(--raise),4px 4px 0 rgba(0,0,0,.4);padding:3px;min-width:0}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 3px 3px 8px;background:linear-gradient(90deg,var(--tb1),var(--tb2));color:#fff;font:700 13px var(--ui);letter-spacing:.02em}
+.tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb b{display:flex;gap:2px;flex:none}
+.tb b i{display:grid;place-items:center;width:18px;height:16px;background:var(--chrome);color:#000;box-shadow:var(--raise);font:700 11px/1 var(--ui);font-style:normal}
+.wb{padding:12px}
+.about{grid-column:1/-1}
+.about .wb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 26px;align-items:center}
+.about h1{font:700 clamp(30px,5vw,58px)/1 var(--pix);text-transform:uppercase;letter-spacing:.01em}
+.about h1 em{font-style:normal;background:#000080;color:#fff;padding:0 .18em}
+.about .meta{font:400 13px var(--mono);margin-top:8px}
+.exp{border-left:2px solid #808080;padding-left:22px}
+.exp-line{font:700 clamp(20px,3vw,30px)/1.1 var(--pix);text-transform:uppercase;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.exp-line #expNo{background:#000;color:var(--accent);padding:0 8px;font-family:var(--lcd);font-size:1.25em}
+.lede{margin-top:10px;max-width:72ch;font-size:15px;line-height:1.55}
+
+.sim{grid-column:1/span 8}
+.side{grid-column:9/span 4;display:flex;flex-direction:column;gap:20px}
+.graf{grid-column:1/span 7}
+.note{grid-column:8/span 5}
+.help{grid-column:1/-1}
+.toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hint{position:relative;background:#ffffe1;border:1px solid #000;padding:6px 10px;font:400 13px/1.4 var(--ui);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.hint::before{content:"Petunjuk: ";font-weight:700}
+.btn,.chips button,.ghost,.theme,.start{background:var(--chrome);border:0;box-shadow:var(--raise);padding:0 14px;height:28px;font:400 13px var(--ui);cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#000}
+.btn:active,.chips button:active,.ghost:active,.theme:active,.start:active,.btn.on{box-shadow:var(--sunk);padding:2px 13px 0 15px}
+.btn.on{font-weight:700;background:repeating-conic-gradient(#c0c0c0 0 25%,#fff 0 50%) 0 0/2px 2px}
+.seg{display:inline-flex;gap:2px}
+.seg button{border:0;background:var(--chrome);box-shadow:var(--raise);height:28px;padding:0 10px;font:400 13px var(--mono);cursor:pointer;color:#000}
+.seg button[aria-pressed="true"]{box-shadow:var(--sunk);font-weight:700;background:#dcdcdc}
+.stage-wrap,.graph-wrap{position:relative;background:var(--stage);box-shadow:var(--sunk);padding:0;overflow:hidden}
+.stage-wrap{height:clamp(320px,40vw,480px);margin:3px}
+.graph-wrap{height:268px;margin:3px}
+.stage-wrap canvas,.graph-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage{touch-action:none;cursor:crosshair}
+.stage-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.14) 2px 3px)}
+.tip{position:absolute;pointer-events:none;background:#ffffe1;color:#000;border:1px solid #000;padding:4px 8px;font:400 12.5px/1.45 var(--mono);display:flex;flex-direction:column;white-space:nowrap;z-index:3}
+.tip[hidden]{display:none}
+.tip b{font-weight:700;color:#000080}
+
+.ctl{margin-bottom:14px}
+.ctl label{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
+.ctl-row{display:flex;align-items:center;gap:10px}
+.ctl-row input[type=range]{flex:1;min-width:0;height:26px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent}
+.ctl-row input[type=range]::-webkit-slider-runnable-track{height:4px;background:#808080;box-shadow:inset 1px 1px #0a0a0a,1px 1px #fff}
+.ctl-row input[type=range]::-moz-range-track{height:4px;background:#808080;box-shadow:inset 1px 1px #0a0a0a,1px 1px #fff}
+.ctl-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:22px;margin-top:-9px;background:var(--chrome);border:0;box-shadow:var(--raise)}
+.ctl-row input[type=range]::-moz-range-thumb{width:12px;height:22px;border-radius:0;background:var(--chrome);border:0;box-shadow:var(--raise)}
+.num{display:flex;align-items:center;gap:5px;flex:none}
+.num input{width:78px;height:26px;border:0;background:#fff;box-shadow:var(--sunk);padding:0 6px;font:400 14px var(--mono);text-align:right}
+.num input:focus-visible{outline:none;background:#ffffe1}
+.num span{width:38px;font:400 12px var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 16px}
+.chips button{height:24px;padding:0 9px;font-size:12px}
+.ghost{width:100%;justify-content:center;height:30px}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{min-width:0;background:#06120b;box-shadow:var(--sunk);padding:8px 10px 9px}
+.tl{display:block;font:400 11.5px/1.3 var(--mono);color:#8ad7a8;margin-bottom:2px}
+.tv{display:block;font:400 40px/1 var(--lcd);color:#4dff9a;text-shadow:0 0 8px rgba(77,255,154,.45);overflow-wrap:anywhere}
+.tv.sm{font-size:26px;padding:6px 0}
+.tv small{font:400 12px var(--mono);color:#8ad7a8;margin-left:5px;text-shadow:none}
+.tile.hot .tv{color:#ffb347;text-shadow:0 0 8px rgba(255,179,71,.45)}
+.tile .cmp{display:block;margin-top:6px;padding-top:4px;border-top:1px dotted #2f6b46;font:400 11px/1.35 var(--mono);color:#8ad7a8}
+.status{margin-top:12px;background:#fff;box-shadow:var(--sunk);padding:8px 10px 8px 34px;position:relative;font:400 13px/1.45 var(--ui)}
+.status::before{position:absolute;left:8px;top:7px;width:18px;height:18px;display:grid;place-items:center;font:700 12px/1 var(--ui);color:#fff;border-radius:50%}
+.status.good::before{content:"\2713";background:#087f38}
+.status.warn::before{content:"!";background:#c78100;border-radius:2px}
+.status.bad::before{content:"\00D7";background:#c00000;font-size:15px}
+.status.bad{background:#ffe8e8}
+
+.paper{background:#fff;box-shadow:var(--sunk);padding:14px 16px;margin:3px}
+#eqs{display:grid;grid-template-columns:1fr;gap:4px}
+.eq{margin-bottom:10px}
+.eq b{display:block;font:700 13.5px var(--ui)}
+.eq code{display:block;font:400 13px/1.6 var(--mono);overflow-wrap:anywhere}
+.eq code.sub{color:#555}
+.guide{padding:3px}
+.guide summary{list-style:none;cursor:pointer}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary .tb{cursor:pointer}
+.guide summary .tb b i::before{content:"\2013"}
+.guide:not([open]) summary .tb b i::before{content:"+"}
+.guide-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;padding:14px 16px 16px}
+.guide h3{font:700 15px var(--pix);text-transform:uppercase;margin-bottom:8px;background:#000080;color:#fff;display:inline-block;padding:1px 8px}
+.guide ol,.guide ul{margin:0;padding-left:20px;font-size:14px;line-height:1.55}
+.guide li{margin-bottom:6px}
+.fine{grid-column:1/-1;color:#fff;font-size:13px;text-shadow:1px 1px 0 rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;max-width:90ch}
+kbd{font:400 12px var(--mono);background:var(--chrome);color:#000;box-shadow:var(--raise);padding:0 6px;text-shadow:none}
+
+.taskbar{position:fixed;left:0;right:0;bottom:0;z-index:20;height:44px;background:var(--chrome);box-shadow:inset 0 2px #fff,inset 0 3px #dfdfdf;display:flex;align-items:center;gap:6px;padding:5px 8px}
+.start{font-weight:700;height:32px;text-decoration:none}
+.start::before{content:"";width:14px;height:16px;background:#1d6fe0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:inset -2px -2px #0a3a8a,inset 2px 2px #7fb4ff}
+.tabs{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto}
+.tabs button{display:flex;align-items:center;gap:7px;height:32px;padding:0 14px;border:0;background:var(--chrome);box-shadow:var(--raise);font:400 13px var(--ui);cursor:pointer;white-space:nowrap;color:#000;flex:0 1 190px;min-width:0}
+.tabs button::before{content:attr(data-n);font:400 20px/1 var(--lcd);background:#000;color:var(--accent);padding:1px 5px 0}
+.tabs button[aria-selected="true"]{box-shadow:var(--sunk);font-weight:700;background:repeating-conic-gradient(#c0c0c0 0 25%,#fff 0 50%) 0 0/2px 2px}
+.theme{height:32px;font-size:12.5px;flex:none}
+#clock{flex:none;box-shadow:var(--sunk);padding:5px 12px 4px;font:400 13px var(--mono)}
+
+@media (max-width:1020px){
+  .sim,.side,.graf,.note{grid-column:1/-1}
+  .desk{gap:16px;padding:14px 10px}
+  .about .wb{grid-template-columns:1fr}
+  .exp{border-left:0;padding-left:0;border-top:2px solid #808080;padding-top:10px}
+}
+@media (max-width:620px){
+  .start,#clock{display:none}
+  .tabs button{padding:0 8px;font-size:12.5px;flex:1 1 0}
+  .theme{padding:0 8px;font-size:11.5px}
+  .tv{font-size:34px}
+  .num input{width:70px}.num span{width:34px}
+  .wb{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="desk" id="panel" role="tabpanel" aria-label="Simulasi">
+
+  <section class="win about">
+    <div class="tb"><span>LABFLUIDA.EXE</span><b aria-hidden="true"><i>_</i><i>&#9633;</i><i>x</i></b></div>
+    <div class="wb">
+      <div>
+        <h1>Lab <em>Fluida</em><br>Dinamis</h1>
+        <p class="meta">Fisika Dasar 1 &middot; Kelompok 7</p>
+      </div>
+      <div class="exp">
+        <div class="exp-line"><span id="expNo">01</span><h2 id="expName" style="font:inherit;display:inline">Pipa menyempit</h2></div>
+        <p class="lede" id="lede"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="win sim" aria-label="Layar simulasi">
+    <div class="tb"><span>Layar Simulasi</span><b aria-hidden="true"><i>_</i><i>&#9633;</i><i>x</i></b></div>
+    <div class="wb">
+      <div class="toolbar"><div class="tools" id="tools"></div><p class="hint" id="hint"></p></div>
+      <div class="stage-wrap" id="stageWrap"><canvas id="stage" role="img" aria-label="Animasi simulasi fluida"></canvas><div class="tip" id="tip" hidden></div></div>
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="win">
+      <div class="tb"><span>Panel Kontrol</span><b aria-hidden="true"><i>_</i><i>&#9633;</i><i>x</i></b></div>
+      <div class="wb"><div id="ctls"></div><button class="ghost" id="resetBtn" type="button">Kembali ke angka awal</button></div>
+    </section>
+    <section class="win">
+      <div class="tb"><span>Hasil Ukur</span><b aria-hidden="true"><i>_</i><i>&#9633;</i><i>x</i></b></div>
+      <div class="wb"><div class="tiles" id="tiles"></div><p class="status good" id="status"></p></div>
+    </section>
+  </div>
+
+  <section class="win graf" aria-label="Grafik">
+    <div class="tb"><span>Grafik</span><b aria-hidden="true"><i>_</i><i>&#9633;</i><i>x</i></b></div>
+    <div class="wb" style="padding:6px"><div class="graph-wrap" id="graphWrap"><canvas id="graph" role="img" aria-label="Grafik hasil simulasi"></canvas></div></div>
+  </section>
+
+  <section class="win note" aria-label="Catatan hitungan">
+    <div class="tb"><span>Catatan hitungan.txt</span><b aria-hidden="true"><i>_</i><i>&#9633;</i><i>x</i></b></div>
+    <div class="wb" style="padding:6px"><div class="paper"><div id="eqs"></div></div></div>
+  </section>
+
+  <details class="win guide help" id="guide" open>
+    <summary><div class="tb"><span>Bantuan.hlp</span><b aria-hidden="true"><i></i></b></div></summary>
+    <div class="guide-body">
+      <div><h3>Cara pakai</h3><ol>
+        <li>Pilih percobaan di taskbar bawah.</li>
+        <li>Tarik titik jingga di layar: penyempitan pipa, lubang tangki, permukaan air, atau silinder.</li>
+        <li>Mau angka yang pas? Ketik di Panel Kontrol.</li>
+        <li>Gerakkan kursor di atas air untuk membaca kecepatan dan tekanan di titik itu.</li>
+        <li>Tekan "Simpan sebagai pembanding", ubah satu angka, lalu lihat selisihnya.</li>
+      </ol></div>
+      <div><h3>Gunanya</h3><ul>
+        <li>Aliran, kecepatan, dan tekanan terlihat bergerak, jadi rumusnya punya gambar.</li>
+        <li>Air diganti minyak, atau tangki dipindah ke Bulan? Ubah satu angka dan hasilnya langsung muncul.</li>
+        <li>Hitung dulu di kertas, lalu cocokkan dengan catatan hitungan.</li>
+      </ul></div>
+      <div><h3>Dipakai di dunia nyata</h3><ul>
+        <li>Pipa menyempit: venturimeter untuk mengukur debit, semprotan, karburator.</li>
+        <li>Tangki bocor: menghitung berapa lama menara air atau tangki bensin habis.</li>
+        <li>Silinder: angin dan arus air menekan cerobong, tiang, dan pilar jembatan.</li>
+        <li>Kavitasi: gelembung uap merusak baling-baling kapal dan pompa.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <div class="fine">
+    <p>Model ini memakai fluida ideal: air tidak bisa dimampatkan, tidak kental, dan alirannya tenang. Gambar hanya skema, angkanya dihitung dari rumus. Kalau tekanan keluar negatif, air asli sudah menguap (kavitasi) dan rumus Bernoulli tidak berlaku lagi.</p>
+    <p>Pintasan keyboard: <kbd>Spasi</kbd> jeda atau putar, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pindah percobaan, <kbd>B</kbd> simpan atau hapus pembanding, <kbd>T</kbd> ganti tema.</p>
+  </div>
+</div>
+
+<nav class="taskbar" aria-label="Taskbar">
+  <a class="start" href="#guide">Mulai</a>
+  <div class="tabs" role="tablist" aria-label="Pilih percobaan">
+    <button role="tab" id="tab-pipa" data-mode="pipa" data-n="1" aria-selected="true" aria-controls="panel">Pipa menyempit</button>
+    <button role="tab" id="tab-tangki" data-mode="tangki" data-n="2" aria-selected="false" tabindex="-1" aria-controls="panel">Tangki bocor</button>
+    <button role="tab" id="tab-sil" data-mode="sil" data-n="3" aria-selected="false" tabindex="-1" aria-controls="panel">Silinder</button>
+  </div>
+  <button class="theme" id="themeBtn" type="button" aria-label="Ganti tema siang atau malam" title="Ganti tema (T)">Siang / Malam</button>
+  <span id="clock" aria-hidden="true">00:00</span>
+</nav>
+<script>
+(function(){
+'use strict';
+/* ====================== utilitas ====================== */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const n=(v,d=2)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','\u2212');
+const FONT_UI='"Hanken Grotesk",system-ui,sans-serif',FONT_MONO='"JetBrains Mono",ui-monospace,monospace';
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const RAMP=[[91,124,250],[34,184,207],[245,197,66],[239,91,79]];
+function rampRGB(t){t=clamp(t,0,1)*3;const i=Math.min(2,Math.floor(t)),f=t-i,a=RAMP[i],b=RAMP[i+1];return[lerp(a[0],b[0],f)|0,lerp(a[1],b[1],f)|0,lerp(a[2],b[2],f)|0]}
+function ramp(t,al){const c=rampRGB(t);return al==null?`rgb(${c[0]},${c[1]},${c[2]})`:`rgba(${c[0]},${c[1]},${c[2]},${al})`}
+function niceTicks(min,max,cnt){const span=(max-min)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log10(raw))),nm=raw/mag,step=(nm<1.5?1:nm<3?2:nm<7?5:10)*mag,out=[];for(let v=Math.ceil(min/step-1e-9)*step;v<=max+1e-9;v+=step)out.push(+v.toFixed(10));return out}
+function tickFmt(t,ts){const st=ts.length>1?Math.abs(ts[1]-ts[0]):1;return n(t,st>=1?0:Math.min(2,Math.ceil(-Math.log10(st))))}
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+let C={};
+function readColors(){const s=getComputedStyle(document.documentElement),g=k=>s.getPropertyValue(k).trim();C={stage:g('--stage'),surface:g('--surface'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),accent:g('--accent'),hot:g('--hot'),good:g('--good'),warn:g('--warn'),water:g('--water'),wall:g('--wall')}}
+function arrow(c,x1,y1,x2,y2,color,w,head){w=w||2;head=head||9;const a=Math.atan2(y2-y1,x2-x1);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*head*.6,y2-Math.sin(a)*head*.6);c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(a-.42),y2-head*Math.sin(a-.42));c.lineTo(x2-head*Math.cos(a+.42),y2-head*Math.sin(a+.42));c.closePath();c.fill()}
+function pill(c,text,x,y,o){o=o||{};c.font=`${o.weight||600} ${o.size||11.5}px ${o.mono===false?FONT_UI:FONT_MONO}`;const w=c.measureText(text).width+14,h=(o.size||11.5)+10;let px=o.align==='center'?x-w/2:o.align==='right'?x-w:x;px=clamp(px,4,Math.max(4,(o.maxX||1e9)-w-4));c.fillStyle=o.bg||C.surface;c.globalAlpha=.94;rr(c,px,y-h/2,w,h,h/2);c.fill();c.globalAlpha=1;c.strokeStyle=o.border||C.line;c.lineWidth=1;c.stroke();c.fillStyle=o.color||C.ink;c.textAlign='left';c.textBaseline='middle';c.fillText(text,px+7,y+.5);return{x:px,w,h}}
+function gridBg(c,w,h,step){c.fillStyle=C.stage;c.fillRect(0,0,w,h);c.strokeStyle=C.grid;c.lineWidth=1;c.beginPath();for(let x=.5;x<w;x+=step){c.moveTo(x,0);c.lineTo(x,h)}for(let y=.5;y<h;y+=step){c.moveTo(0,y);c.lineTo(w,y)}c.stroke()}
+
+/* ====================== grafik generik ====================== */
+let GHOST=null,GHOST_I=0,COLLECT=null;
+function plot(c,R,o){
+  if(COLLECT){COLLECT.push({xs:o.xs.slice(),ys:o.ys.slice()});return}
+  const gs=GHOST&&GHOST[GHOST_I++];
+  const xs=o.xs,ys=o.ys,xmin=o.xmin!=null?o.xmin:xs[0],xmax=o.xmax!=null?o.xmax:xs[xs.length-1];let ymin=o.ymin,ymax=o.ymax;
+  if(gs){const vis=gs.ys.filter((y,i)=>gs.xs[i]>=xmin&&gs.xs[i]<=xmax&&isFinite(y));if(vis.length){const hi=Math.max.apply(null,vis),lo=Math.min.apply(null,vis),sp=(Math.max(ymax,hi)-Math.min(ymin,lo))||1;if(hi>ymax)ymax=hi+sp*.06;if(lo<ymin)ymin=lo-sp*.06}}
+  const X=x=>R.x+(x-xmin)/((xmax-xmin)||1)*R.w,Y=y=>R.y+R.h-(y-ymin)/((ymax-ymin)||1)*R.h;
+  c.save();
+  c.font=`600 12px ${FONT_UI}`;c.fillStyle=C.ink;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(o.title,R.x-34,R.y-12);
+  const yt=niceTicks(ymin,ymax,4);c.font=`10.5px ${FONT_MONO}`;c.textAlign='right';c.textBaseline='middle';
+  yt.forEach(t=>{const y=Y(t);c.strokeStyle=C.grid;c.lineWidth=1;c.beginPath();c.moveTo(R.x,y);c.lineTo(R.x+R.w,y);c.stroke();c.fillStyle=C.muted;c.fillText(tickFmt(t,yt),R.x-7,y)});
+  const xt=niceTicks(xmin,xmax,5);c.textAlign='center';c.textBaseline='top';
+  xt.forEach(t=>{const x=X(t);c.strokeStyle=C.grid;c.beginPath();c.moveTo(x,R.y);c.lineTo(x,R.y+R.h);c.stroke();c.fillStyle=C.muted;c.fillText(tickFmt(t,xt),x,R.y+R.h+6)});
+  c.strokeStyle=C.line;c.beginPath();c.moveTo(R.x,R.y+R.h);c.lineTo(R.x+R.w,R.y+R.h);c.stroke();
+  if(o.neg&&ymin<0){const z=Y(0);c.fillStyle=C.hot+'1a';c.fillRect(R.x,z,R.w,R.y+R.h-z);c.strokeStyle=C.hot;c.setLineDash([4,4]);c.beginPath();c.moveTo(R.x,z);c.lineTo(R.x+R.w,z);c.stroke();c.setLineDash([]);c.font=`600 10.5px ${FONT_UI}`;c.fillStyle=C.hot;c.textAlign='right';c.textBaseline='bottom';c.fillText('P < 0: kavitasi',R.x+R.w-4,R.y+R.h-3)}
+  const path=()=>{c.beginPath();xs.forEach((x,i)=>{const px=X(x),py=Y(ys[i]);i?c.lineTo(px,py):c.moveTo(px,py)})};
+  const g=c.createLinearGradient(0,R.y,0,R.y+R.h);g.addColorStop(0,o.color+'44');g.addColorStop(1,o.color+'05');
+  path();c.lineTo(X(xs[xs.length-1]),R.y+R.h);c.lineTo(X(xs[0]),R.y+R.h);c.closePath();c.fillStyle=g;c.fill();
+  c.lineJoin='round';c.lineWidth=2.4;c.strokeStyle=o.color;path();c.stroke();
+  if(gs){c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();c.setLineDash([6,5]);c.lineWidth=2;c.lineJoin='round';c.strokeStyle=C.muted;c.beginPath();gs.xs.forEach((x,i)=>{const px=X(x),py=Y(gs.ys[i]);i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();c.restore();
+    c.font=`600 10.5px ${FONT_UI}`;c.fillStyle=C.muted;c.textAlign='right';c.textBaseline='alphabetic';c.fillText('- - pembanding',R.x+R.w,R.y-12)}
+  if(o.neg&&ymin<0){c.save();c.beginPath();c.rect(R.x,Y(0),R.w,R.y+R.h-Y(0)+2);c.clip();c.strokeStyle=C.hot;path();c.stroke();c.restore()}
+  (o.marks||[]).forEach(m=>{const px=clamp(X(m.x),R.x,R.x+R.w),py=clamp(Y(m.y),R.y,R.y+R.h);
+    if(!m.noGuide){c.strokeStyle=m.color||C.hot;c.globalAlpha=.55;c.setLineDash([3,4]);c.beginPath();c.moveTo(px,py);c.lineTo(px,R.y+R.h);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+    c.fillStyle=C.surface;c.beginPath();c.arc(px,py,6.5,0,7);c.fill();c.fillStyle=m.color||C.hot;c.beginPath();c.arc(px,py,4.5,0,7);c.fill();
+    if(m.label){c.font=`600 11px ${FONT_MONO}`;const tw=c.measureText(m.label).width;let lx=px+9;if(lx+tw>R.x+R.w)lx=px-9-tw;let ly=py-12;if(ly<R.y+6)ly=py+14;c.fillStyle=C.surface;c.globalAlpha=.9;c.fillRect(lx-3,ly-8,tw+6,16);c.globalAlpha=1;c.fillStyle=m.color||C.hot;c.textAlign='left';c.textBaseline='middle';c.fillText(m.label,lx,ly)}});
+  c.restore();
+}
+function layout2(){const stack=GW<560;const l=46,r=16;if(stack){const h=(GH-2*34-14)/2;return[{x:l,y:34,w:GW-l-r,h:h-20},{x:l,y:34+h+34+4,w:GW-l-r,h:h-20}]}const cw=GW/2;return[{x:l,y:34,w:cw-l-r-4,h:GH-34-30},{x:cw+l,y:34,w:cw-l-r,h:GH-34-30}]}
+
+/* ====================== kontrol ====================== */
+function control(parent,o){
+  const wrap=document.createElement('div');wrap.className='ctl';const dec=o.dec==null?1:o.dec;
+  wrap.innerHTML=`<label for="${o.id}-n">${o.label}</label><div class="ctl-row"><input type="range" id="${o.id}" aria-label="${o.label}" min="${o.min}" max="${o.max}" step="${o.step}"><div class="num"><input type="number" inputmode="decimal" id="${o.id}-n" min="${o.min}" max="${o.max}" step="${o.step}"><span>${o.unit}</span></div></div>`;
+  parent.appendChild(wrap);
+  const rg=wrap.querySelector('input[type=range]'),nm=wrap.querySelector('input[type=number]');let min=o.min,max=o.max;
+  const show=v=>{rg.value=v;nm.value=(+v).toFixed(dec)};show(o.value);
+  rg.addEventListener('input',()=>{const v=+rg.value;nm.value=v.toFixed(dec);o.on(v)});
+  nm.addEventListener('input',()=>{const v=parseFloat(String(nm.value).replace(',','.'));if(isFinite(v)&&v>=min&&v<=max){rg.value=v;o.on(v)}});
+  nm.addEventListener('change',()=>{let v=parseFloat(String(nm.value).replace(',','.'));if(!isFinite(v))v=+rg.value;v=clamp(v,min,max);show(v);o.on(v)});
+  return{set(v){show(clamp(v,min,max))},setRange(a,b){min=a;max=b;rg.min=nm.min=a;rg.max=nm.max=b}};
+}
+function chips(parent,list,on){const d=document.createElement('div');d.className='chips';list.forEach(it=>{const b=document.createElement('button');b.type='button';b.textContent=it[0];b.addEventListener('click',()=>on(it[1]));d.appendChild(b)});parent.appendChild(d)}
+function seg(parent,labels,idx,on,aria){const d=document.createElement('div');d.className='seg';d.setAttribute('role','group');d.setAttribute('aria-label',aria);labels.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',i===idx);b.addEventListener('click',()=>{[...d.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));on(i)});d.appendChild(b)});parent.appendChild(d)}
+function playBtn(parent,mode){const b=document.createElement('button');b.type='button';b.className='btn';const set=()=>{b.innerHTML=mode.paused?'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Putar':'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/></svg>Jeda'};set();b.addEventListener('click',()=>{mode.paused=!mode.paused;set()});parent.appendChild(b)}
+
+/* ====================== aplikasi (kanvas, tab, tema) ====================== */
+const stage=$('stage'),ctx=stage.getContext('2d'),gcv=$('graph'),gctx=gcv.getContext('2d');
+let W=0,H=0,GW=0,GH=0,dpr=1;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={mode:'pipa',theme:null,refs:{}};
+const modes={};
+const M=()=>modes[S.mode];
+const hot=window.claude&&window.claude.hot;
+function getState(){return{mode:S.mode,theme:S.theme,pipa:Object.assign({},modes.pipa.p,{si:modes.pipa.si}),tangki:Object.assign({},modes.tangki.p,{si:modes.tangki.si}),sil:Object.assign({},modes.sil.p,{si:modes.sil.si,cx:modes.sil.cx,cy:modes.sil.cy})}}
+function persist(){try{if(hot&&hot.snapshot)hot.snapshot(getState)}catch(e){}}
+function showTip(x,y,html){const t=$('tip');t.innerHTML=html;t.hidden=false;const w=t.offsetWidth,h=t.offsetHeight;let l=x+16,tp=y+16;if(l+w>W-4)l=x-16-w;if(tp+h>H-4)tp=y-16-h;t.style.left=Math.max(4,l)+'px';t.style.top=Math.max(4,tp)+'px'}
+function hideTip(){$('tip').hidden=true}
+function cursor(v){stage.style.cursor=v}
+const numOf=v=>parseFloat(String(v).replace(/\./g,'').replace(',','.').replace('\u2212','-'));
+function cmpHTML(t,r){if(!r)return'';const a=numOf(t.v),b=numOf(r.v);if(!isFinite(a)||!isFinite(b))return'';const m=/,(\d+)/.exec(String(r.v)),dec=m?m[1].length:0,d=a-b,sg=d>0?'+':d<0?'':'\u00B1';const tag=M().cmpNote||'pembanding';return`<span class="cmp">${tag}: ${r.v} ${r.u||''} (sekarang ${sg}${n(d,dec)})</span>`}
+function refreshPanel(){const m=M(),ref=S.refs[S.mode];const cur=ref&&m.cmpTiles?m.cmpTiles(m):m.tiles();const live=m.tiles();$('tiles').innerHTML=live.map((t,i)=>`<div class="tile${t.hot?' hot':''}"><span class="tl">${t.l}</span><span class="tv${String(t.v).length>8?' sm':''}">${t.v}<small>${t.u||''}</small></span>${ref?cmpHTML(cur[i],ref.tiles[i]):''}</div>`).join('');const st=m.status();const el=$('status');el.className='status '+st[0];el.textContent=st[1];$('eqs').innerHTML=m.eqs().map(e=>`<div class="eq"><b>${e[0]}</b><code>${e[1]}</code><code class="sub">${e[2]}</code></div>`).join('')}
+function fit(){
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const sr=$('stageWrap').getBoundingClientRect();W=sr.width;H=sr.height;stage.width=Math.max(1,Math.round(W*dpr));stage.height=Math.max(1,Math.round(H*dpr));
+  const gw=$('graphWrap');const wantH=(gw.clientWidth<560?400:206)+'px';if(gw.style.height!==wantH)gw.style.height=wantH;
+  const gr=gw.getBoundingClientRect();GW=gr.width;GH=gr.height;gcv.width=Math.max(1,Math.round(GW*dpr));gcv.height=Math.max(1,Math.round(GH*dpr));
+  if(M()&&M().resize)M().resize();
+}
+function saveRef(){const m=M(),g=Object.create(m);g.p=Object.assign({},m.p);
+  if(S.mode==='tangki'){g.h=g.p.h0;g.t=0;g.rebase()}else if(S.mode==='pipa'){g.recalc()}
+  COLLECT=[];try{g.graphs(gctx)}finally{var curves=COLLECT;COLLECT=null}
+  S.refs[S.mode]={curves,tiles:(m.cmpTiles?m.cmpTiles(g):g.tiles()).map(t=>({v:t.v,u:t.u}))}}
+function toggleRef(){if(S.refs[S.mode])delete S.refs[S.mode];else saveRef();refreshTools();refreshPanel()}
+function compareBtn(el){const on=!!S.refs[S.mode],b=document.createElement('button');b.type='button';b.className='btn'+(on?' on':'');b.textContent=on?'Hapus pembanding':'Simpan sebagai pembanding';b.title='Simpan kondisi sekarang, lalu ganti angkanya. Bedanya kelihatan di grafik (garis putus-putus) dan di kartu hasil.';b.addEventListener('click',toggleRef);el.appendChild(b)}
+function refreshTools(){const t=$('tools');t.innerHTML='';M().tools(t);compareBtn(t)}
+const HEAD={pipa:['01','Pipa menyempit'],tangki:['02','Tangki bocor'],sil:['03','Aliran melewati silinder']};
+function setHead(k){$('expNo').textContent=HEAD[k][0];$('expName').textContent=HEAD[k][1]}
+function switchMode(key,silent){
+  if(!modes[key])return;S.mode=key;const m=M();document.documentElement.dataset.mode=key;readColors();setHead(key);
+  document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===key;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  hideTip();$('ctls').innerHTML='';m.build($('ctls'));refreshTools();
+  $('hint').textContent=m.hint;$('lede').textContent=m.lede;cursor('crosshair');
+  refreshPanel();fit();if(!silent){try{if(location.hash!=='#'+key)location.hash='#'+key}catch(e){}persist()}
+}
+document.querySelectorAll('.tabs button').forEach(b=>{b.addEventListener('click',()=>switchMode(b.dataset.mode));b.addEventListener('keydown',e=>{const ks=['pipa','tangki','sil'];let i=ks.indexOf(S.mode);if(e.key==='ArrowRight')i=(i+1)%3;else if(e.key==='ArrowLeft')i=(i+2)%3;else return;e.preventDefault();switchMode(ks[i]);$('tab-'+ks[i]).focus()})});
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(modes[k]&&k!==S.mode)switchMode(k,true)});
+$('resetBtn').addEventListener('click',()=>{M().resetDefaults();switchMode(S.mode,true);persist()});
+$('themeBtn').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark';document.documentElement.dataset.theme=S.theme;readColors();persist()});
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tag=e.target&&e.target.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  const k=e.key.toLowerCase();
+  if(k===' '&&tag!=='BUTTON'){e.preventDefault();M().paused=!M().paused;refreshTools()}
+  else if(k==='1'||k==='2'||k==='3'){switchMode(['pipa','tangki','sil'][+k-1])}
+  else if(k==='b'){toggleRef()}
+  else if(k==='t'){$('themeBtn').click()}});
+let dragging=false;
+const pos=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+stage.addEventListener('pointerdown',e=>{const p=pos(e);if(M().down&&M().down(p[0],p[1])){dragging=true;try{stage.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()}});
+stage.addEventListener('pointermove',e=>{const p=pos(e);if(M().move)M().move(p[0],p[1],dragging)});
+const endDrag=e=>{if(dragging){dragging=false;if(M().up)M().up();try{stage.releasePointerCapture(e.pointerId)}catch(x){}persist()}};
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+stage.addEventListener('pointerleave',()=>{if(!dragging&&M().leave)M().leave()});
+new ResizeObserver(fit).observe($('stageWrap'));new ResizeObserver(fit).observe($('graphWrap'));
+let last=0;
+function frame(ts){
+  const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;const m=M();
+  if(W>0&&H>0){m.update(dt);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);m.draw(ctx);gctx.setTransform(dpr,0,0,dpr,0,0);gctx.clearRect(0,0,GW,GH);const rf=S.refs[S.mode];GHOST=rf?rf.curves:null;GHOST_I=0;m.graphs(gctx);GHOST=null}
+  requestAnimationFrame(frame);
+}
+
+/* ====================== MODE 1: PIPA MENYEMPIT ====================== */
+const Pipa=modes.pipa={
+  def:{v1:2,P1:150,rho:1000,r1:8,r2:3.5,xc:2},L:4,sig:.418,speeds:[.25,.5,1],si:1,paused:reduce,probe:2,hoverGrip:false,drag:false,mouse:false,
+  hint:'Tarik titik jingga di dinding pipa buat mengatur sesempit apa pipanya. Gerakkan kursor di sepanjang pipa, nanti kelihatan nilainya di tiap titik.',
+  lede:'Bayangkan air lewat pipa yang di tengahnya menyempit. Biar jumlah air yang lewat tetap sama, air terpaksa ngebut di bagian sempit itu (kontinuitas). Nah, makin ngebut, tekanannya makin turun (Bernoulli). Tinggi kolom biru di atas pipa nunjukin tekanan di tiap titik.',
+  init(){this.p=Object.assign({},this.def);const R=rng(7);this.parts=[];for(let i=0;i<150;i++)this.parts.push({x:R()*this.L,f:i===0?0:R()*1.8-.9});this.recalc()},
+  resetDefaults(){this.p=Object.assign({},this.def);this.probe=this.p.xc;this.recalc()},
+  rAt(x){const p=this.p;return this.r1-(this.r1-this.r2)*Math.exp(-((x-p.xc)*(x-p.xc))/(2*this.sig*this.sig))},
+  vAt(x){const r=this.rAt(x);return this.p.v1*this.r1*this.r1/(r*r)},
+  PAt(x){const v=this.vAt(x);return this.p.P1+.5*this.p.rho*(this.p.v1*this.p.v1-v*v)/1000},
+  recalc(){const p=this.p;this.r1=p.r1/100;this.r2=p.r2/100;this.xs=[];this.vs=[];this.Ps=[];const N=160;for(let i=0;i<=N;i++){const x=this.L*i/N;this.xs.push(x);this.vs.push(this.vAt(x));this.Ps.push(this.PAt(x))}
+    this.Pmin=Math.min.apply(null,this.Ps);this.Pmax=Math.max.apply(null,this.Ps);this.Pscale=Math.max(this.Pmax,1)*1.08;
+    this.A1=Math.PI*this.r1*this.r1*1e4;this.A2=Math.PI*this.r2*this.r2*1e4;this.v2=this.vAt(p.xc);this.P2=this.PAt(p.xc)},
+  geo(){const mx=Math.max(26,W*.04),sx=(W-2*mx)/this.L,cy=H*.67,half=H*.17;return{mx,sx,cy,half,sy:half/this.r1,tubeTop:44,base:cy-half-12}},
+  build(el){const p=this.p,self=this;this.ctl={};const ch=()=>{self.recalc();refreshPanel();persist()};
+    this.ctl.v1=control(el,{id:'pipa-v1',label:'Kecepatan awal v\u2081',unit:'m/s',min:.5,max:8,step:.1,value:p.v1,dec:1,on:v=>{p.v1=v;ch()}});
+    this.ctl.P1=control(el,{id:'pipa-P1',label:'Tekanan awal P\u2081',unit:'kPa',min:20,max:300,step:1,value:p.P1,dec:0,on:v=>{p.P1=v;ch()}});
+    this.ctl.rho=control(el,{id:'pipa-rho',label:'Massa jenis fluida \u03C1',unit:'kg/m\u00B3',min:600,max:1400,step:10,value:p.rho,dec:0,on:v=>{p.rho=v;ch()}});
+    chips(el,[['Minyak 800',800],['Air 1000',1000],['Air laut 1025',1025],['Madu 1400',1400]],v=>{p.rho=v;this.ctl.rho.set(v);ch()});
+    this.ctl.r1=control(el,{id:'pipa-r1',label:'Jari-jari bagian lebar r\u2081',unit:'cm',min:4,max:12,step:.5,value:p.r1,dec:1,on:v=>{p.r1=v;const mx=Math.max(1,v*.95);this.ctl.r2.setRange(1,mx);if(p.r2>mx){p.r2=mx;this.ctl.r2.set(mx)}ch()}});
+    this.ctl.r2=control(el,{id:'pipa-r2',label:'Jari-jari bagian sempit r\u2082',unit:'cm',min:1,max:Math.max(1,p.r1*.95),step:.1,value:p.r2,dec:1,on:v=>{p.r2=v;ch()}});
+    this.ctl.xc=control(el,{id:'pipa-xc',label:'Posisi penyempitan',unit:'m',min:1,max:3,step:.05,value:p.xc,dec:2,on:v=>{p.xc=v;this.probe=v;ch()}})},
+  tools(el){playBtn(el,this);seg(el,['0,25\u00D7','0,5\u00D7','1\u00D7'],this.si,i=>{this.si=i;persist()},'Kecepatan animasi')},
+  update(dt){if(this.paused)return;const k=dt*this.speeds[this.si]*.7;for(const q of this.parts){q.x+=this.vAt(q.x)*k;if(q.x>this.L)q.x-=this.L}},
+  hit(px,py,g){const r2=this.r2*g.sy,x=g.mx+this.p.xc*g.sx;return Math.hypot(px-x,py-(g.cy-r2))<16||Math.hypot(px-x,py-(g.cy+r2))<16},
+  down(px,py){if(this.hit(px,py,this.geo())){this.drag=true;cursor('grabbing');return true}return false},
+  move(px,py,dr){const g=this.geo(),p=this.p;
+    if(dr&&this.drag){p.r2=clamp(Math.abs(py-g.cy)/g.sy*100,1,Math.max(1,p.r1*.95));p.xc=clamp((px-g.mx)/g.sx,1,3);this.probe=p.xc;this.ctl.r2.set(p.r2);this.ctl.xc.set(p.xc);this.recalc();refreshPanel();hideTip();return}
+    this.hoverGrip=this.hit(px,py,g);cursor(this.hoverGrip?'grab':'crosshair');
+    const x=(px-g.mx)/g.sx;if(x>=0&&x<=this.L){this.probe=x;this.mouse=true;const r=this.rAt(x);showTip(px,py,`<b>x = ${n(x,2)} m</b><span>r = ${n(r*100,1)} cm</span><span>v = ${n(this.vAt(x),2)} m/s</span><span>P = ${n(this.PAt(x),1)} kPa</span>`)}else{this.mouse=false;hideTip()}},
+  up(){this.drag=false;cursor(this.hoverGrip?'grab':'crosshair')},
+  leave(){this.mouse=false;this.hoverGrip=false;hideTip();cursor('crosshair')},
+  draw(c){
+    const g=this.geo(),p=this.p,L=this.L;gridBg(c,W,H,32);
+    const X=x=>g.mx+x*g.sx;
+    // penggaris
+    c.font=`10.5px ${FONT_MONO}`;c.fillStyle=C.muted;c.strokeStyle=C.line;c.textAlign='center';c.textBaseline='alphabetic';
+    const ry=H-14;c.beginPath();c.moveTo(X(0),ry-8);c.lineTo(X(L),ry-8);c.stroke();
+    for(let m=0;m<=L*2;m++){const x=X(m/2);c.beginPath();c.moveTo(x,ry-8);c.lineTo(x,ry-(m%2?11:14));c.stroke();if(m%2===0)c.fillText(m/2+' m',x,ry+4)}
+    // dinding & isi pipa (diwarnai menurut tekanan)
+    const N=140,top=[],bot=[];for(let i=0;i<=N;i++){const x=L*i/N,r=this.rAt(x);top.push([X(x),g.cy-r*g.sy]);bot.push([X(x),g.cy+r*g.sy])}
+    const gr=c.createLinearGradient(X(0),0,X(L),0),span=(this.Pmax-this.Pmin)||1;
+    for(let i=0;i<=16;i++){const t=i/16,k=(this.PAt(L*t)-this.Pmin)/span,a=lerp(.3,.2,k),cc=k>.5?[91,124,250]:[239,91,79];gr.addColorStop(t,`rgba(${cc[0]},${cc[1]},${cc[2]},${a})`)}
+    c.beginPath();top.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));for(let i=N;i>=0;i--)c.lineTo(bot[i][0],bot[i][1]);c.closePath();c.fillStyle=gr;c.fill();
+    // kolom tekanan
+    const nT=11;c.textAlign='center';c.font=`600 10.5px ${FONT_MONO}`;
+    let near=0,nd=1e9;for(let k=0;k<nT;k++){const d=Math.abs(.2+k*(L-.4)/(nT-1)-this.probe);if(d<nd){nd=d;near=k}}
+    for(let k=0;k<nT;k++){const x=.2+k*(L-.4)/(nT-1),px=X(x),P=this.PAt(x),wy=g.cy-this.rAt(x)*g.sy,tw=12,isN=k===near;
+      c.fillStyle=C.stage;c.strokeStyle=isN?C.accent:C.line;c.lineWidth=isN?2:1.4;rr(c,px-tw/2,g.tubeTop,tw,wy-g.tubeTop,3);c.fill();c.stroke();
+      const f=clamp(P/this.Pscale,0,1);if(f>0){const ly=g.base-f*(g.base-g.tubeTop-16);c.fillStyle=C.water+'cc';c.fillRect(px-tw/2+1.5,ly,tw-3,wy-ly-1)}
+      c.fillStyle=P<0?C.hot:isN?C.accent:C.muted;c.textBaseline='alphabetic';c.fillText(n(P,0),px,g.tubeTop-8)}
+    c.font=`600 11px ${FONT_UI}`;c.fillStyle=C.muted;c.textAlign='left';c.fillText('Tinggi kolom sebanding dengan tekanan P (kPa)',X(0),16);
+    // dinding
+    c.lineJoin='round';c.lineWidth=5;c.strokeStyle=C.wall;[top,bot].forEach(a=>{c.beginPath();a.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()});
+    // label luas
+    const lab=(x,A,sub)=>{const px=X(x),py=g.cy+this.rAt(x)*g.sy+26;pill(c,`${sub} = ${n(A,A<100?1:0)} cm\u00B2`,px,py,{align:'center',size:11})};
+    lab(.55,this.A1,'A\u2081');lab(p.xc,this.A2,'A\u2082');
+    // partikel
+    for(let i=this.parts.length-1;i>=0;i--){const q=this.parts[i],r=this.rAt(q.x),v=this.vAt(q.x),px=X(q.x),py=g.cy+q.f*r*g.sy,t=(v-p.v1)/((this.vmaxv()-p.v1)||1),col=ramp(t),tail=clamp(v*3.2,4,36);
+      if(i===0)continue;c.strokeStyle=ramp(t,.5);c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(px-tail,py);c.lineTo(px,py);c.stroke();c.fillStyle=col;c.beginPath();c.arc(px,py,3.2,0,7);c.fill()}
+    const q0=this.parts[0],x0=X(q0.x);c.fillStyle=C.hot;c.strokeStyle=C.surface;c.lineWidth=2.5;c.beginPath();c.arc(x0,g.cy,7,0,7);c.fill();c.stroke();
+    // probe
+    const pxp=X(this.probe),pv=this.vAt(this.probe),pr=this.rAt(this.probe);
+    c.strokeStyle=C.accent;c.lineWidth=1.5;c.setLineDash([5,5]);c.beginPath();c.moveTo(pxp,g.tubeTop);c.lineTo(pxp,g.cy+g.half+8);c.stroke();c.setLineDash([]);
+    arrow(c,pxp,g.cy,pxp+clamp(pv*9,14,150),g.cy,C.accent,3,11);
+    c.fillStyle=C.accent;c.beginPath();c.arc(pxp,g.cy,4.5,0,7);c.fill();
+    if(!this.mouse)pill(c,`v = ${n(pv,2)} m/s`,pxp+10,g.cy-18,{size:11,color:C.accent});
+    // pegangan
+    const hx=X(p.xc),hv=this.hoverGrip||this.drag;[g.cy-this.r2*g.sy,g.cy+this.r2*g.sy].forEach((y,i)=>{c.fillStyle=C.hot;c.strokeStyle=C.surface;c.lineWidth=3;c.beginPath();c.arc(hx,y,hv?11:9,0,7);c.stroke();c.fill();c.strokeStyle='#fff';c.lineWidth=1.8;c.lineCap='round';const d=i?1:-1;c.beginPath();c.moveTo(hx-3.5,y+d*-2.2);c.lineTo(hx,y+d*-5.2);c.lineTo(hx+3.5,y+d*-2.2);c.stroke();c.beginPath();c.moveTo(hx-3.5,y+d*2.2);c.lineTo(hx,y+d*5.2);c.lineTo(hx+3.5,y+d*2.2);c.stroke()})
+  },
+  vmaxv(){return this.v2>this.p.v1?this.v2:this.p.v1*1.01},
+  graphs(c){const[R1,R2]=layout2(),L=this.L,vmax=Math.max.apply(null,this.vs),Pmin=this.Pmin,Pmax=this.Pmax,padP=(Pmax-Pmin||1)*.12;
+    plot(c,R1,{title:'Kecepatan v (m/s) di sepanjang pipa x (m)',xs:this.xs,ys:this.vs,xmin:0,xmax:L,ymin:0,ymax:vmax*1.12,color:C.hot,marks:[{x:this.probe,y:this.vAt(this.probe),label:n(this.vAt(this.probe),2)+' m/s',color:C.hot}]});
+    plot(c,R2,{title:'Tekanan P (kPa) di sepanjang pipa x (m)',xs:this.xs,ys:this.Ps,xmin:0,xmax:L,ymin:Math.min(Pmin-padP,Pmin<0?Pmin*1.1:Pmin-padP),ymax:Pmax+padP,color:C.accent,neg:true,marks:[{x:this.probe,y:this.PAt(this.probe),label:n(this.PAt(this.probe),1)+' kPa',color:C.accent}]})},
+  tiles(){return[{l:'Kecepatan di bagian sempit',v:n(this.v2,2),u:'m/s',hot:true},{l:'Tekanan di bagian sempit',v:n(this.P2,1),u:'kPa'},{l:'Perbandingan luas A\u2081 : A\u2082',v:n(this.A1/this.A2,2),u:'\u00D7'},{l:'Tekanan turun sebanyak',v:n(this.p.P1-this.P2,1),u:'kPa'}]},
+  status(){if(this.P2<0)return['bad','Tekanannya jadi negatif, artinya air menguap (kavitasi) dan rumus Bernoulli sudah tidak berlaku. Perbesar r\u2082 atau kecilkan v\u2081.'];if(this.P2<20)return['warn','Tekanan di bagian sempit hampir nol. Kalau dipersempit sedikit lagi, bisa terjadi kavitasi.'];return['good','Aman, tidak ada kavitasi di titik mana pun.']},
+  eqs(){const p=this.p;return[['Kontinuitas','A\u2081v\u2081 = A\u2082v\u2082',`v\u2082 = ${n(p.v1,1)} \u00B7 (${n(p.r1,1)} / ${n(p.r2,1)})\u00B2 = ${n(this.v2,2)} m/s`],['Bernoulli (pipa mendatar)','P\u2082 = P\u2081 + \u00BD\u03C1(v\u2081\u00B2 \u2212 v\u2082\u00B2)',`P\u2082 = ${n(p.P1,1)} + \u00BD \u00B7 ${n(p.rho,0)} \u00B7 (${n(p.v1,1)}\u00B2 \u2212 ${n(this.v2,2)}\u00B2) / 1000 = ${n(this.P2,1)} kPa`]]}
+};
+
+/* ====================== MODE 2: TANGKI BOCOR ====================== */
+const Tangki=modes.tangki={
+  def:{h0:2.8,y0:.6,d:8,A:1,g:9.8},speeds:[5,20,60],si:1,paused:reduce,drag:null,wave:0,acc:0,
+  hint:'Tarik cincin jingga di dinding buat menggeser lubangnya, dan tarik pegangan di permukaan air buat mengubah tinggi airnya.',
+  lede:'Tangki ini bocor di sisinya, jadi airnya menyembur keluar. Makin dalam lubangnya, makin kencang semburannya (Torricelli), terus airnya jatuh melengkung seperti gerak parabola. Coba geser lubangnya, cari posisi yang bikin semburan paling jauh.',
+  init(){this.p=Object.assign({},this.def);this.drops=[];for(let i=0;i<10;i++)this.drops.push(i/10);this.reset()},
+  resetDefaults(){this.p=Object.assign({},this.def);this.reset()},
+  reset(){this.h=this.p.h0;this.t=0;this.rebase()},
+  rebase(){this.anchor={t:this.t,H:this.Hh()}},
+  Hh(){return Math.max(0,this.h-this.p.y0)},
+  aOf(){const d=this.p.d/100;return Math.PI*d*d/4},
+  kOf(){return(this.aOf()/this.p.A)*Math.sqrt(this.p.g/2)},
+  geo(){const s=Math.min((H-84)/5,(W-80)/7.7),ground=H-46,left=54,tankW=2.2*s;return{s,ground,left,tankW,wall:left+tankW,py:y=>ground-y*s}},
+  build(el){const p=this.p,self=this;this.ctl={};
+    this.ctl.h0=control(el,{id:'tg-h0',label:'Tinggi air awal (dari dasar)',unit:'m',min:.5,max:4.5,step:.05,value:p.h0,dec:2,on:v=>{p.h0=v;const mx=Math.max(.15,v-.1);this.ctl.y0.setRange(.1,mx);if(p.y0>mx){p.y0=mx;this.ctl.y0.set(mx)}self.reset();self.touch()}});
+    this.ctl.y0=control(el,{id:'tg-y0',label:'Tinggi lubang dari tanah y\u2080',unit:'m',min:.1,max:Math.max(.15,p.h0-.1),step:.05,value:p.y0,dec:2,on:v=>{p.y0=v;self.rebase();self.touch()}});
+    this.ctl.d=control(el,{id:'tg-d',label:'Diameter lubang',unit:'cm',min:1,max:15,step:.5,value:p.d,dec:1,on:v=>{p.d=v;self.rebase();self.touch()}});
+    this.ctl.A=control(el,{id:'tg-A',label:'Luas penampang tangki A',unit:'m\u00B2',min:.3,max:5,step:.1,value:p.A,dec:1,on:v=>{p.A=v;self.rebase();self.touch()}});
+    this.ctl.g=control(el,{id:'tg-g',label:'Percepatan gravitasi g',unit:'m/s\u00B2',min:1,max:25,step:.01,value:p.g,dec:2,on:v=>{p.g=v;self.rebase();self.touch()}});
+    chips(el,[['Bulan 1,62',1.62],['Mars 3,71',3.71],['Bumi 9,8',9.8],['Jupiter 24,8',24.8]],v=>{p.g=v;this.ctl.g.set(v);self.rebase();self.touch()})},
+  touch(){refreshPanel();persist()},
+  cmpNote:'pembanding (kondisi awal)',
+  cmpTiles(o){const f=Object.create(Tangki);f.p=o.p;f.h=o.p.h0;f.t=0;f.rebase();return f.tiles()},
+  tools(el){playBtn(el,this);const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Isi ulang tangki';b.addEventListener('click',()=>{this.reset();refreshPanel()});el.appendChild(b);seg(el,['5\u00D7','20\u00D7','60\u00D7'],this.si,i=>{this.si=i;persist()},'Percepatan waktu')},
+  update(dt){this.wave+=dt;for(let i=0;i<this.drops.length;i++)this.drops[i]=(this.drops[i]+dt*.9)%1;
+    if(!this.paused){const H=this.Hh();if(H>.002){const dts=dt*this.speeds[this.si],s=Math.max(0,Math.sqrt(H)-this.kOf()*dts);this.h=this.p.y0+s*s;this.t+=dts}}
+    this.acc+=dt;if(this.acc>.1){this.acc=0;refreshPanel()}},
+  hitHole(px,py,g){return Math.hypot(px-g.wall,py-g.py(this.p.y0))<15},
+  hitKnob(px,py,g){const cx=g.left+g.tankW/2;return Math.abs(px-cx)<28&&Math.abs(py-g.py(this.h))<13},
+  down(px,py){const g=this.geo();if(this.hitHole(px,py,g)){this.drag='hole';cursor('grabbing');return true}if(this.hitKnob(px,py,g)){this.drag='level';cursor('grabbing');return true}return false},
+  move(px,py,dr){const g=this.geo(),p=this.p;
+    if(dr&&this.drag==='hole'){p.y0=clamp((g.ground-py)/g.s,.1,Math.max(.15,this.h-.1));this.ctl.y0.set(p.y0);this.rebase();refreshPanel();return}
+    if(dr&&this.drag==='level'){const v=clamp((g.ground-py)/g.s,p.y0+.1,4.5);this.h=v;p.h0=v;this.ctl.h0.set(v);this.ctl.y0.setRange(.1,Math.max(.15,v-.1));this.rebase();refreshPanel();return}
+    cursor(this.hitHole(px,py,g)||this.hitKnob(px,py,g)?'ns-resize':'crosshair')},
+  up(){this.drag=null;cursor('crosshair')},
+  leave(){cursor('crosshair')},
+  draw(c){
+    const g=this.geo(),p=this.p,s=g.s,H_=this.Hh(),v=Math.sqrt(2*p.g*H_),tf=Math.sqrt(2*p.y0/p.g),R=2*Math.sqrt(H_*p.y0),py=g.py,wall=g.wall;
+    gridBg(c,W,H,32);
+    // tanah + penggaris
+    c.fillStyle=C.grid;c.fillRect(0,g.ground,W,H-g.ground);c.strokeStyle=C.wall;c.lineWidth=2;c.beginPath();c.moveTo(0,g.ground);c.lineTo(W,g.ground);c.stroke();
+    c.font=`10.5px ${FONT_MONO}`;c.fillStyle=C.muted;c.textAlign='center';c.textBaseline='top';c.lineWidth=1.2;c.strokeStyle=C.muted;
+    for(let m=0;wall+m*s<W-8;m++){const x=wall+m*s;c.beginPath();c.moveTo(x,g.ground);c.lineTo(x,g.ground+7);c.stroke();c.fillText(m+' m',x,g.ground+11)}
+    // air
+    const lv=py(this.h),top=py(4.8),gap=clamp(p.d/200*s,3,s*.35);
+    c.save();c.beginPath();c.moveTo(g.left,g.ground);c.lineTo(g.left,lv);for(let x=g.left;x<=wall;x+=4)c.lineTo(x,lv+Math.sin(x*.09+this.wave*2.4)*(this.paused?0:1.6));c.lineTo(wall,lv);c.lineTo(wall,g.ground);c.closePath();
+    const wg=c.createLinearGradient(0,lv,0,g.ground);wg.addColorStop(0,C.water+'88');wg.addColorStop(1,C.water+'dd');c.fillStyle=wg;c.fill();c.restore();
+    // dinding tangki
+    c.lineWidth=6;c.lineCap='round';c.lineJoin='round';c.strokeStyle=C.wall;c.beginPath();c.moveTo(g.left,top);c.lineTo(g.left,g.ground);c.lineTo(wall,g.ground);c.lineTo(wall,py(p.y0)+gap);c.moveTo(wall,py(p.y0)-gap);c.lineTo(wall,top);c.stroke();
+    // pancaran
+    if(H_>.004){const lw=clamp(p.d*.75+2,3,13);const path=()=>{c.beginPath();for(let i=0;i<=56;i++){const t=tf*i/56,x=wall+v*t*s,y=py(p.y0-.5*p.g*t*t);i?c.lineTo(x,y):c.moveTo(x,y)}};
+      c.lineCap='round';c.lineJoin='round';c.strokeStyle=C.water+'55';c.lineWidth=lw+5;path();c.stroke();c.strokeStyle=C.water;c.lineWidth=lw;path();c.stroke();
+      c.fillStyle='rgba(255,255,255,.75)';this.drops.forEach(ph=>{const t=ph*tf;c.beginPath();c.arc(wall+v*t*s,py(p.y0-.5*p.g*t*t),Math.max(1.5,lw*.28),0,7);c.fill()});
+      // percikan dan vektor
+      const lx=wall+R*s,ph=(this.wave*1.4)%1;c.strokeStyle=C.water;c.lineWidth=1.6;for(let k=0;k<2;k++){const q=(ph+k*.5)%1;c.globalAlpha=1-q;c.beginPath();c.ellipse(lx,g.ground,6+q*26,2+q*7,0,0,7);c.stroke()}c.globalAlpha=1;
+      const ve=Math.min(110,v*8);arrow(c,wall,py(p.y0),wall+ve,py(p.y0),C.hot,3,11);pill(c,`v = ${n(v,2)} m/s`,wall+ve+8,py(p.y0)-17,{size:11,color:C.hot,maxX:W});
+      const vy=p.g*tf,len=Math.min(90,Math.hypot(v,vy)*7);if(len>18){const ux=v/Math.hypot(v,vy),uy=vy/Math.hypot(v,vy),sx0=lx-ux*len,sy0=g.ground-uy*len;
+        c.setLineDash([4,4]);c.lineWidth=1.4;c.strokeStyle=C.muted;c.beginPath();c.moveTo(sx0,sy0);c.lineTo(lx,sy0);c.lineTo(lx,g.ground);c.stroke();c.setLineDash([]);arrow(c,sx0,sy0,lx,g.ground,C.hot,3,11);
+        pill(c,`|v| = ${n(Math.hypot(v,vy),2)} m/s`,lx+16,g.ground-22,{size:10.5,color:C.hot,maxX:W})}
+      c.strokeStyle=C.hot;c.lineWidth=5;c.lineCap='butt';c.beginPath();c.moveTo(wall,g.ground);c.lineTo(lx,g.ground);c.stroke();c.lineCap='round';
+      c.fillStyle=C.hot;c.beginPath();c.moveTo(lx,g.ground-2);c.lineTo(lx-6,g.ground-13);c.lineTo(lx+6,g.ground-13);c.closePath();c.fill();pill(c,`R = ${n(R,2)} m`,(wall+lx)/2,g.ground+36,{align:'center',size:11.5,color:C.hot,maxX:W})}
+    else pill(c,'Air sudah setinggi lubang, aliran berhenti',wall+14,py(p.y0)-18,{size:11,color:C.warn,maxX:W});
+    // dimensi
+    c.lineWidth=1.4;c.strokeStyle=C.muted;c.fillStyle=C.muted;const dx=wall+26;
+    if(H_>.05){c.beginPath();c.moveTo(dx,py(p.y0));c.lineTo(dx,py(this.h));c.stroke();[py(p.y0),py(this.h)].forEach(y=>{c.beginPath();c.moveTo(dx-5,y);c.lineTo(dx+5,y);c.stroke()});pill(c,`H = ${n(H_,2)} m`,dx+8,(py(p.y0)+py(this.h))/2,{size:11,maxX:W})}
+    const lx0=g.left-20;c.beginPath();c.moveTo(lx0,g.ground);c.lineTo(lx0,py(p.y0));c.stroke();[g.ground,py(p.y0)].forEach(y=>{c.beginPath();c.moveTo(lx0-5,y);c.lineTo(lx0+5,y);c.stroke()});
+    c.save();c.translate(lx0-8,(g.ground+py(p.y0))/2);c.rotate(-Math.PI/2);c.font=`600 11px ${FONT_MONO}`;c.textAlign='center';c.textBaseline='bottom';c.fillStyle=C.muted;c.fillText(`y\u2080 = ${n(p.y0,2)} m`,0,0);c.restore();
+    // pegangan
+    const hv=this.drag==='hole';c.strokeStyle=C.hot;c.fillStyle=C.surface;c.lineWidth=3.2;c.beginPath();c.arc(wall,py(p.y0),hv?13:11,0,7);c.fill();c.stroke();
+    c.lineWidth=1.8;c.lineCap='round';const hy=py(p.y0);[[-1],[1]].forEach(d=>{c.beginPath();c.moveTo(wall-3,hy+d[0]*2);c.lineTo(wall,hy+d[0]*5);c.lineTo(wall+3,hy+d[0]*2);c.stroke()});
+    const kx=g.left+g.tankW/2,kv=this.drag==='level';c.fillStyle=C.hot;rr(c,kx-24,lv-(kv?9:8),48,kv?18:16,8);c.fill();c.strokeStyle='#fff';c.lineWidth=1.6;[-6,0,6].forEach(o=>{c.beginPath();c.moveTo(kx+o-3,lv+2.5);c.lineTo(kx+o-3,lv-2.5);c.stroke()});
+    c.font=`600 11px ${FONT_UI}`;c.fillStyle=C.muted;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(`waktu simulasi t = ${n(this.t,1)} s`,14,22);
+  },
+  graphs(c){const[R1,R2]=layout2(),p=this.p,a=this.anchor,k=this.kOf(),Ha=Math.max(a.H,1e-6),Tf=Math.sqrt(Ha)/k,xs=[],ys=[],N=80;
+    for(let i=0;i<=N;i++){const t=Tf*i/N;xs.push(t);ys.push(Math.pow(Math.max(0,Math.sqrt(Ha)-k*t),2))}
+    const tr=this.t-a.t;
+    plot(c,R1,{title:'Tinggi air H (m) di atas lubang terhadap waktu t (s)',xs,ys,xmin:0,xmax:Tf||1,ymin:0,ymax:Ha*1.1+.05,color:C.water,marks:[{x:clamp(tr,0,Tf),y:this.Hh(),label:`${n(this.Hh(),2)} m`,color:C.hot}]});
+    const hh=Math.max(this.h,.2),x2=[],y2=[];for(let i=0;i<=N;i++){const y=hh*i/N;x2.push(y);y2.push(2*Math.sqrt(Math.max(0,hh-y)*y))}
+    plot(c,R2,{title:'Jangkauan R (m) terhadap tinggi lubang y\u2080 (m)',xs:x2,ys:y2,xmin:0,xmax:hh,ymin:0,ymax:hh*1.1,color:C.accent,marks:[{x:hh/2,y:hh,label:`maks ${n(hh,2)} m`,color:C.good,noGuide:false},{x:p.y0,y:2*Math.sqrt(this.Hh()*p.y0),label:`${n(2*Math.sqrt(this.Hh()*p.y0),2)} m`,color:C.hot}]})},
+  tiles(){const H_=this.Hh(),p=this.p,v=Math.sqrt(2*p.g*H_),a=this.aOf(),te=H_>0?(p.A/a)*Math.sqrt(2*H_/p.g):0;return[{l:'Kecepatan air keluar',v:n(v,2),u:'m/s',hot:true},{l:'Debit',v:n(a*v*1000,1),u:'L/s'},{l:'Jangkauan pancaran',v:n(2*Math.sqrt(H_*p.y0),2),u:'m'},{l:'Sisa waktu sampai air berhenti mengalir',v:n(te,0),u:'s'}]},
+  status(){const p=this.p,H_=this.Hh();if(H_<.005)return['warn','Air sudah setinggi lubang, jadi tidak mengalir lagi. Tekan "Isi ulang tangki" untuk mulai lagi.'];if(this.aOf()/p.A>.1)return['warn','Lubangnya cukup besar dibanding tangki, jadi hasil dari hukum Torricelli kurang teliti.'];const best=Math.abs(p.y0-this.h/2)<.06*this.h;return['good',best?'Lubang ada di setengah tinggi air, jadi semburannya sampai paling jauh.':'Aman. Geser lubang ke setengah tinggi air kalau mau semburan paling jauh.']},
+  eqs(){const p=this.p,H_=this.Hh(),v=Math.sqrt(2*p.g*H_),a=this.aOf(),te=H_>0?(p.A/a)*Math.sqrt(2*H_/p.g):0;return[['Hukum Torricelli','v = \u221A(2gH)',`v = \u221A(2 \u00B7 ${n(p.g,2)} \u00B7 ${n(H_,2)}) = ${n(v,2)} m/s`],['Debit','Q = a \u00B7 v,  a = \u03C0(d/2)\u00B2',`a = ${n(a*1e4,1)} cm\u00B2,  Q = ${n(a*v*1000,1)} L/s`],['Jangkauan (gerak parabola)','R = 2\u221A(H \u00B7 y\u2080)',`R = 2\u221A(${n(H_,2)} \u00B7 ${n(p.y0,2)}) = ${n(2*Math.sqrt(H_*p.y0),2)} m`],['Waktu sampai air berhenti mengalir','t = (A/a)\u221A(2H/g)',`t = (${n(p.A,1)} / ${n(a,4)}) \u00B7 \u221A(2 \u00B7 ${n(H_,2)} / ${n(p.g,2)}) = ${n(te,0)} s`]]}
+};
+
+/* ====================== MODE 3: ALIRAN MELEWATI SILINDER ====================== */
+const Sil=modes.sil={
+  def:{U:3,R:50,rho:1000,Pinf:101.3},cx:.36,cy:.5,speeds:[.5,1,2],si:1,paused:reduce,drag:false,off:[0,0],mouse:null,
+  hint:'Tarik silindernya buat memindahkan posisinya. Gerakkan kursor di dalam aliran, nanti muncul panah kecepatan dan tekanan di titik itu.',
+  lede:'Air mengalir lurus, lalu ketemu silinder di tengah jalan. Di atas dan bawah silinder, garis alirnya jadi rapat, jadi di situ air paling cepat dan tekanannya paling kecil. Sedangkan di depan silinder air sempat berhenti, makanya tekanannya paling besar.',
+  init(){this.p=Object.assign({},this.def);this.parts=[]},
+  resetDefaults(){this.p=Object.assign({},this.def);this.cx=.36;this.cy=.5},
+  sc(){return W/7},ctr(){return[this.cx*W,this.cy*H]},
+  mk(init){const q={x:0,y:0,life:0,hx:new Float32Array(14),hy:new Float32Array(14)};this.spawn(q,init);return q},
+  spawn(q,anywhere){q.x=anywhere?Math.random()*W:-6;q.y=Math.random()*H;q.life=2+Math.random()*6;q.hx.fill(q.x);q.hy.fill(q.y)},
+  resize(){if(!this.parts.length)for(let i=0;i<480;i++)this.parts.push(this.mk(true))},
+  vel(px,py){const s=this.sc(),c=this.ctr(),X=(px-c[0])/s,Y=-(py-c[1])/s,R=this.p.R/100,U=this.p.U,r2=X*X+Y*Y;if(r2<R*R)return[0,0,true];const q=R*R/(r2*r2);return[U*(1-q*(X*X-Y*Y)),-2*U*q*X*Y,false]},
+  Pat(v2){const p=this.p;return p.Pinf+.5*p.rho*(p.U*p.U-v2)/1000},
+  build(el){const p=this.p,self=this;this.ctl={};const ch=()=>{refreshPanel();persist()};
+    this.ctl.U=control(el,{id:'sl-U',label:'Kecepatan aliran jauh U',unit:'m/s',min:.5,max:8,step:.1,value:p.U,dec:1,on:v=>{p.U=v;ch()}});
+    this.ctl.R=control(el,{id:'sl-R',label:'Jari-jari silinder',unit:'cm',min:20,max:80,step:1,value:p.R,dec:0,on:v=>{p.R=v;ch()}});
+    this.ctl.rho=control(el,{id:'sl-rho',label:'Massa jenis fluida \u03C1',unit:'kg/m\u00B3',min:1,max:1400,step:1,value:p.rho,dec:0,on:v=>{p.rho=v;ch()}});
+    chips(el,[['Udara 1,2',1.2],['Minyak 800',800],['Air 1000',1000]],v=>{p.rho=v;this.ctl.rho.set(v);ch()});
+    this.ctl.Pinf=control(el,{id:'sl-P',label:'Tekanan aliran jauh P\u221E',unit:'kPa',min:50,max:200,step:.1,value:p.Pinf,dec:1,on:v=>{p.Pinf=v;ch()}})},
+  tools(el){playBtn(el,this);seg(el,['0,5\u00D7','1\u00D7','2\u00D7'],this.si,i=>{this.si=i;persist()},'Kecepatan animasi')},
+  update(dt){if(this.paused)return;const s=this.sc(),k=dt*this.speeds[this.si]*.7,c=this.ctr(),R=this.p.R/100*s;
+    for(const q of this.parts){const v=this.vel(q.x,q.y);q.life-=dt;q.x+=v[0]*s*k;q.y-=v[1]*s*k;
+      if(q.x>W+8||q.y<-10||q.y>H+10||q.life<=0||Math.hypot(q.x-c[0],q.y-c[1])<R*.995){this.spawn(q,false);continue}
+      for(let i=13;i>0;i--){q.hx[i]=q.hx[i-1];q.hy[i]=q.hy[i-1]}q.hx[0]=q.x;q.hy[0]=q.y}},
+  down(px,py){const c=this.ctr(),R=this.p.R/100*this.sc();if(Math.hypot(px-c[0],py-c[1])<R+6){this.drag=true;this.off=[px-c[0],py-c[1]];cursor('grabbing');return true}return false},
+  move(px,py,dr){if(dr&&this.drag){this.cx=clamp((px-this.off[0])/W,.12,.82);this.cy=clamp((py-this.off[1])/H,.2,.8);hideTip();return}
+    const c=this.ctr(),R=this.p.R/100*this.sc(),near=Math.hypot(px-c[0],py-c[1])<R+6;cursor(near?'grab':'crosshair');this.mouse=[px,py];
+    const v=this.vel(px,py);if(near&&v[2]){showTip(px,py,'<b>Silinder</b><span>seret untuk memindahkan</span>');return}
+    const sp=Math.hypot(v[0],v[1]);showTip(px,py,`<b>v = ${n(sp,2)} m/s</b><span>P = ${n(this.Pat(sp*sp),1)} kPa</span><span>\u0394P = ${n(this.Pat(sp*sp)-this.p.Pinf,2)} kPa</span>`)},
+  up(){this.drag=false;cursor('crosshair')},
+  leave(){this.mouse=null;hideTip();cursor('crosshair')},
+  probePt(){if(this.mouse)return this.mouse;const c=this.ctr(),R=this.p.R/100*this.sc();return[c[0]+R*.2,c[1]-R*1.55]},
+  draw(c){
+    const p=this.p,s=this.sc(),ctr=this.ctr(),R=p.R/100*s,vmax=2*p.U;gridBg(c,W,H,32);
+    c.lineCap='round';c.lineWidth=1.6;
+    for(const q of this.parts){const sp=Math.hypot.apply(null,this.vel(q.x,q.y).slice(0,2));c.strokeStyle=ramp(sp/vmax,.8);c.beginPath();c.moveTo(q.hx[13],q.hy[13]);c.lineTo(q.hx[0],q.hy[0]);c.stroke()}
+    // silinder + cincin kecepatan permukaan
+    const g=c.createRadialGradient(ctr[0]-R*.3,ctr[1]-R*.3,R*.1,ctr[0],ctr[1],R);g.addColorStop(0,C.surface);g.addColorStop(1,C.stage);c.fillStyle=g;c.beginPath();c.arc(ctr[0],ctr[1],R,0,7);c.fill();
+    for(let a=0;a<360;a+=3){const r0=a*Math.PI/180;c.strokeStyle=ramp(Math.abs(Math.sin(r0)));c.lineWidth=7;c.beginPath();c.arc(ctr[0],ctr[1],R+3.5,r0,r0+3.4*Math.PI/180);c.stroke()}
+    c.font=`600 12px ${FONT_MONO}`;c.fillStyle=C.muted;c.textAlign='center';c.textBaseline='middle';c.fillText(`\u00D8 ${n(p.R*2/100,2)} m`,ctr[0],ctr[1]);
+    // penanda stagnasi dan kecepatan maksimum
+    const P0=this.Pat(0),Pm=this.Pat(vmax*vmax);
+    c.fillStyle=C.hot;c.strokeStyle=C.surface;c.lineWidth=2.5;c.beginPath();c.arc(ctr[0]-R-3.5,ctr[1],5.5,0,7);c.fill();c.stroke();
+    pill(c,`titik stagnasi: v = 0, P = ${n(P0,1)} kPa`,ctr[0]-R-16,ctr[1]-22,{align:'right',size:11,color:C.hot,maxX:W});
+    c.beginPath();c.arc(ctr[0],ctr[1]-R-3.5,5.5,0,7);c.fill();c.stroke();
+    pill(c,`v = ${n(vmax,1)} m/s, P = ${n(Pm,1)} kPa`,ctr[0],ctr[1]-R-24,{align:'center',size:11,color:C.hot,maxX:W});
+    // vektor di kursor
+    const pt=this.probePt(),v=this.vel(pt[0],pt[1]);if(!v[2]){const sp=Math.hypot(v[0],v[1]),L=clamp(sp/p.U*46,10,150),ux=v[0]/(sp||1),uy=-v[1]/(sp||1);
+      arrow(c,pt[0],pt[1],pt[0]+ux*L,pt[1]+uy*L,C.accent,3.4,12);c.fillStyle=C.surface;c.strokeStyle=C.accent;c.lineWidth=2.6;c.beginPath();c.arc(pt[0],pt[1],5.5,0,7);c.fill();c.stroke();
+      if(!this.mouse)pill(c,`v = ${n(sp,2)} m/s`,pt[0]+L*ux+10,pt[1]+L*uy-14,{size:11,color:C.accent,maxX:W})}
+    // legenda warna
+    const lx=W-170,ly=H-28;const lg=c.createLinearGradient(lx,0,lx+140,0);for(let i=0;i<=4;i++)lg.addColorStop(i/4,ramp(i/4));c.fillStyle=lg;rr(c,lx,ly,140,8,4);c.fill();c.font=`10.5px ${FONT_MONO}`;c.fillStyle=C.muted;c.textAlign='left';c.textBaseline='alphabetic';c.fillText('0',lx,ly-4);c.textAlign='right';c.fillText(`${n(vmax,1)} m/s`,lx+140,ly-4);
+  },
+  graphs(c){const[R1,R2]=layout2(),p=this.p,N=90,xs=[],Ps=[],vs=[],ctr=this.ctr(),pt=this.probePt();
+    for(let i=0;i<=N;i++){const th=Math.PI*i/N,sv=2*p.U*Math.sin(th);xs.push(th*180/Math.PI);vs.push(sv);Ps.push(this.Pat(sv*sv))}
+    let th=90;{const X=pt[0]-ctr[0],Y=pt[1]-ctr[1],r=Math.hypot(X,Y)||1;th=Math.acos(clamp(-X/r,-1,1))*180/Math.PI}
+    const i=clamp(Math.round(th/180*N),0,N),pad=(Math.max.apply(null,Ps)-Math.min.apply(null,Ps)||1)*.15;
+    plot(c,R1,{title:'Tekanan di permukaan P (kPa) menurut sudut dari titik depan (derajat)',xs,ys:Ps,xmin:0,xmax:180,ymin:Math.min.apply(null,Ps)-pad,ymax:Math.max.apply(null,Ps)+pad,color:C.accent,marks:[{x:th,y:Ps[i],label:`${n(Ps[i],1)} kPa`,color:C.accent}]});
+    plot(c,R2,{title:'Kecepatan di permukaan v (m/s) menurut sudut (derajat)',xs,ys:vs,xmin:0,xmax:180,ymin:0,ymax:2*p.U*1.15,color:C.hot,marks:[{x:th,y:vs[i],label:`${n(vs[i],2)} m/s`,color:C.hot}]})},
+  tiles(){const p=this.p;return[{l:'Tekanan di depan silinder',v:n(this.Pat(0),1),u:'kPa'},{l:'Tekanan terendah (atas dan bawah)',v:n(this.Pat(4*p.U*p.U),1),u:'kPa',hot:true},{l:'Kecepatan tertinggi di permukaan',v:n(2*p.U,1),u:'m/s'},{l:'Selisih tekanan depan dan atas',v:n(this.Pat(0)-this.Pat(4*p.U*p.U),2),u:'kPa'}]},
+  status(){const Pm=this.Pat(4*this.p.U*this.p.U);if(Pm<0)return['bad','Tekanan terendahnya negatif, jadi terjadi kavitasi dan rumus Bernoulli tidak berlaku. Kecilkan U atau \u03C1.'];if(Pm<15)return['warn','Tekanan terendah hampir nol. Kalau kecepatannya naik sedikit lagi, bisa terjadi kavitasi.'];return['good','Aman, tekanan terendah masih di atas nol.']},
+  eqs(){const p=this.p,v2=4*p.U*p.U;return[['Kecepatan di permukaan','v = 2U |sin \u03B8|',`v\u2098\u2090\u2096\u209B = 2 \u00B7 ${n(p.U,1)} = ${n(2*p.U,1)} m/s`],['Bernoulli sepanjang garis arus','P = P\u221E + \u00BD\u03C1(U\u00B2 \u2212 v\u00B2)',`P\u2098\u1D62\u2099 = ${n(p.Pinf,1)} + \u00BD \u00B7 ${n(p.rho,0)} \u00B7 (${n(p.U,1)}\u00B2 \u2212 ${n(v2,1)}) / 1000 = ${n(this.Pat(v2),1)} kPa`]]}
+};
+
+/* ====================== mulai ====================== */
+function start(d){
+  d=d||{};
+  Object.keys(modes).forEach(k=>modes[k].init());
+  const num=(o,src,keys)=>{keys.forEach(key=>{if(src&&typeof src[key]==='number'&&isFinite(src[key]))o[key]=src[key]})};
+  num(Pipa.p,d.pipa,Object.keys(Pipa.def));num(Tangki.p,d.tangki,Object.keys(Tangki.def));num(Sil.p,d.sil,Object.keys(Sil.def));
+  if(d.pipa&&d.pipa.si>=0&&d.pipa.si<3)Pipa.si=d.pipa.si|0;if(d.tangki&&d.tangki.si>=0&&d.tangki.si<3)Tangki.si=d.tangki.si|0;if(d.sil&&d.sil.si>=0&&d.sil.si<3)Sil.si=d.sil.si|0;
+  if(d.sil&&typeof d.sil.cx==='number'){Sil.cx=clamp(d.sil.cx,.12,.82);Sil.cy=clamp(d.sil.cy,.2,.8)}
+  Pipa.p.r2=Math.min(Pipa.p.r2,Math.max(1,Pipa.p.r1*.95));Pipa.probe=Pipa.p.xc;Pipa.recalc();Tangki.p.y0=Math.min(Tangki.p.y0,Math.max(.15,Tangki.p.h0-.1));Tangki.reset();
+  if(d.theme==='dark'||d.theme==='light'){S.theme=d.theme;document.documentElement.dataset.theme=d.theme}
+  readColors();
+  const h=location.hash.slice(1),key=modes[h]?h:(modes[d.mode]?d.mode:'pipa');
+  switchMode(key,true);requestAnimationFrame(frame);persist();
+}
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+
+(function(){const c=document.getElementById('clock');function t(){const d=new Date();c.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}t();setInterval(t,20000)})();
+</script>
+</body>
+</html>
