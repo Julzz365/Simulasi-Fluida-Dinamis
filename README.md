@@ -110,7 +110,7 @@ Google Colab tidak bisa menampilkan jendela Tkinter. Untuk Colab atau perangkat 
 | Spasi | Jeda dan lanjut |
 | 1 / 2 / 3 | Pindah ke pipa, tangki, silinder |
 | R | Kembalikan angka ke nilai bawaan |
-| M | Suara hidup atau mati |
+| A | Demo otomatis hidup atau mati |
 | H | Buka atau tutup Hitungan |
 | F1 | Buka atau tutup Panduan |
 | D | Tampilkan FPS di judul jendela |
