@@ -67,7 +67,7 @@ Tampilan lain dengan isi yang sama tersedia di folder `varian/`: [Studio](varian
 
 ## PROGRAM PYTHON (APLIKASI DESKTOP)
  
-`simulasi_fluida.py` adalah aplikasi desktop dengan tampilan yang sama seperti lab web. Satu jendela berisi tiga simulasi, slider dan kotak ketik untuk semua angka, empat kotak hasil, dua grafik, tombol skenario, panel rumus, dan suara. Programnya hanya memakai pustaka bawaan Python (Tkinter), jadi tidak ada yang perlu diinstal.
+`simulasi_fluida.py` adalah aplikasi desktop dengan tampilan yang sama seperti lab web. Satu jendela berisi tiga simulasi, slider dan kotak ketik untuk semua angka, empat kotak hasil, dua grafik, tombol skenario, panel rumus, dan demo otomatis. Programnya hanya memakai pustaka bawaan Python (Tkinter), jadi tidak ada yang perlu diinstal.
  
 ### Tampilan
  
@@ -99,8 +99,10 @@ Google Colab tidak bisa menampilkan jendela Tkinter. Untuk Colab atau perangkat 
 - **Coba skenario:** tiga tombol per simulasi menggeser slider ke contoh siap pakai, misalnya tangki di Bulan atau pipa yang hampir kavitasi, lalu menjelaskannya di bilah kuning.
 - **Hitungan:** tombol Hitungan membuka rumus yang sudah diisi angka dari simulasi, langkah demi langkah.
 - **Panduan:** tombol Panduan berisi cara pakai, daftar tombol keyboard, dan daftar anggota kelompok.
-- **Kavitasi:** kalau tekanan jatuh di bawah nol, muncul peringatan merah dan dua nada peringatan.
-- **Suara:** bunyi klik, nada mulai, bunyi tetes saat air menyentuh tanah, dan nada kavitasi. Semua dibuat dari rumus gelombang tanpa file audio. Di Windows suara dimainkan lewat `winsound`, di Mac lewat `afplay`, di Linux lewat `paplay` atau `aplay`.
+- **Demo otomatis:** tombol Demo (tombol A) menjalankan sembilan skenario berurutan, sebelas detik tiap skenario, dan berpindah tab sendiri. Satu sentuhan pada slider, tab, atau tombol menghentikannya. Cocok untuk presentasi.
+- **Tabung tekanan:** di simulasi pipa ada dua tabung kaca di atas pipa. Tinggi airnya menunjukkan tekanan di bagian lebar dan di bagian sempit, seperti alat ukur Venturi.
+- **Jejak dan percikan:** partikel punya ekor yang memanjang saat kecepatan naik. Pancuran tangki memercik saat menyentuh tanah.
+- **Kavitasi:** kalau tekanan jatuh di bawah nol, muncul peringatan merah dan tabung tekanan menunjukkan P < 0.
 - **Lancar:** gambar latar digambar sekali, dan hanya partikel serta penanda yang digambar ulang tiap frame. Tekan **D** untuk menampilkan FPS di judul jendela.
  
 | Tombol | Fungsi |
