@@ -43,7 +43,7 @@ Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
   - *Silinder:* sungai deras, udara bukan air, kavitasi di silinder.
 - **Laci Grafik, Hitungan, dan Panduan:** tiga tombol di bawah simulasi membuka panel dari bawah. Terdapat juga *Grafik* untuk menampilkan kurva tekanan dan kecepatan, *Hitungan* menampilkan rumus yang sudah diisi angka, dan *Panduan* berisi cara pakai serta contoh pemakaian nyata.
 - **Kontrol waktu:** Terdapat tombol Jeda atau Putar, kecepatan animasi 0,25×, 0,5×, atau 1×, dan tombol *Kembali ke angka awal* untuk mengembalikan semua angka ke bawaan.
-- **Mode fokus dan layar penuh:** panel samping bisa disembunyikan supaya simulasi tampil besar. Cocok untuk presentasi, karena angka terbaca dari kursi paling belakang.
+- **Mode fokus dan layar penuh:** panel samping yang bisa disembunyikan supaya simulasi tampil besar.
 - **Bisa di drag langsung:** tarik penyempitan pipa, pindahkan lubang tangki, ubah tinggi air, atau geser silinder. Angka dan grafik berubah seketika.
 - **Bisa diisi angka:** tiap parameter punya slider dan kotak angka. Ketik nilainya langsung kalau mau angka yang tepat.
 - **Kursor sebagai alat ukur:** gerakkan kursor di atas pipa atau aliran untuk membaca kecepatan dan tekanan di titik itu.
@@ -99,7 +99,7 @@ Google Colab tidak bisa menampilkan jendela Tkinter. Untuk Colab atau perangkat 
 - **Coba skenario:** tiga tombol per simulasi menggeser slider ke contoh siap pakai, misalnya tangki di Bulan atau pipa yang hampir kavitasi, lalu menjelaskannya di bilah kuning.
 - **Hitungan:** tombol Hitungan membuka rumus yang sudah diisi angka dari simulasi, langkah demi langkah.
 - **Panduan:** tombol Panduan berisi cara pakai, daftar tombol keyboard, dan daftar anggota kelompok.
-- **Demo otomatis:** tombol Demo (tombol A) menjalankan sembilan skenario berurutan, sebelas detik tiap skenario, dan berpindah tab sendiri. Satu sentuhan pada slider, tab, atau tombol menghentikannya. Cocok untuk presentasi.
+- **Demo otomatis:** tombol Demo (tombol A) menjalankan sembilan skenario berurutan, sebelas detik tiap skenario, dan berpindah tab sendiri. Satu sentuhan pada slider, tab, atau tombol menghentikannya.
 - **Tabung tekanan:** di simulasi pipa ada dua tabung kaca di atas pipa. Tinggi airnya menunjukkan tekanan di bagian lebar dan di bagian sempit, seperti alat ukur Venturi.
 - **Jejak dan percikan:** partikel punya ekor yang memanjang saat kecepatan naik. Pancuran tangki memercik saat menyentuh tanah.
 - **Kavitasi:** kalau tekanan jatuh di bawah nol, muncul peringatan merah dan tabung tekanan menunjukkan P < 0.
