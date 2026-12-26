@@ -1,0 +1,9 @@
+Font di folder ini dipakai oleh simulasi_fluida.py.
+
+Fraunces       (Undercase Type)
+DM Sans        (Colophon Foundry)
+DM Mono        (Colophon Foundry)
+
+Ketiganya memakai SIL Open Font License 1.1 (https://openfontlicense.org).
+File diambil dari paket @fontsource, diubah ke format TTF, dan namanya disesuaikan agar Windows memuatnya sebagai
+keluarga huruf yang benar.
