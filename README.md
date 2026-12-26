@@ -34,8 +34,6 @@ Selain program Python, repositori ini punya **lab simulasi** nya di `index.html`
 Pada Web Lab Simulasi ini dapat di ubah dengan cara tarik sendiri atau ketik angka sendiri, sehingga hasilnya langsung berubah.
 
 Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
-
-Adapun isi dari web lab simulasi fluida dinamis yang kami buat, di antaranya :
  
 - **Tiga simulasi:** pipa menyempit, tangki bocor, dan aliran melewati silinder.
 - **Satu layar penuh, tanpa scroll ke bawah:** panel kiri berisi penjelasan singkat dan dapat di atur angkanya, lalu bagian tengah berisi simulasi, dan juga terdapat panel kanan menampilkan hasil ukur secara langsung. Tampilan ini mirip dengan buku catatan praktikum seperti kertas krem bertitik, tinta hitam, dan satu warna aksen untuk tiap percobaan.
