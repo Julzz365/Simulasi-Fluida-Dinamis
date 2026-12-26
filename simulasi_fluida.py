@@ -15,26 +15,16 @@ Angka  : geser slider, atau ketik angka di kotak sebelahnya lalu tekan Enter.
 Mouse  : seret titik oranye (penyempitan pipa, lubang tangki, ukuran silinder) dan titik putih
          (permukaan air). Arahkan kursor ke air, pancuran, pipa, atau aliran untuk membaca
          kecepatan dan tekanan di titik itu.
-Tombol : Spasi = jeda, 1 2 3 = ganti simulasi, R = angka bawaan, M = suara, H = hitungan,
+Tombol : Spasi = jeda, 1 2 3 = ganti simulasi, R = angka bawaan, A = demo otomatis, H = hitungan,
          F1 = panduan, D = tampilkan FPS di judul jendela, F11 = layar penuh, Esc = tutup panel.
 """
 import math
 import os
 import random
-import shutil
-import struct
-import subprocess
 import sys
-import tempfile
 import time
 import tkinter as tk
 import tkinter.font as tkfont
-import wave
-
-try:
-    import winsound                                   # suara bawaan Windows
-except ImportError:
-    winsound = None
 
 # ---------------------------------------------------------------------
 # WARNA (tema buku catatan, sama seperti lab web)
@@ -49,6 +39,9 @@ AIR = [(196, 211, 255), (47, 85, 214)]
 G_BUMI = 9.8
 
 
+DEMO = [("pipa", 0), ("pipa", 1), ("pipa", 2), ("tangki", 0), ("tangki", 1), ("tangki", 2),
+        ("sil", 0), ("sil", 1), ("sil", 2)]
+
 PANDUAN = [
     ("k", "Cara pakai"),
     ("t", "\u2022 Geser slider, atau ketik angka di kotaknya lalu tekan Enter."),
@@ -56,9 +49,10 @@ PANDUAN = [
     ("t", "\u2022 Arahkan kursor ke aliran, pancuran, atau pipa untuk membaca kecepatan dan tekanan di titik itu."),
     ("t", "\u2022 Tombol Coba skenario menggeser slider ke contoh siap pakai dan menjelaskannya di bilah kuning."),
     ("t", "\u2022 Tombol Hitungan menampilkan rumus yang sudah diisi angka dari simulasi."),
+    ("t", "\u2022 Tombol Demo menjalankan semua skenario berurutan. Sentuh apa saja untuk menghentikannya."),
     ("k", "Tombol keyboard"),
     ("t", "Spasi: jeda        R: angka bawaan"),
-    ("t", "1 2 3: ganti simulasi        M: suara"),
+    ("t", "1 2 3: ganti simulasi        A: demo otomatis"),
     ("t", "H: hitungan        F1: panduan ini"),
     ("t", "D: tampilkan FPS        F11: layar penuh"),
     ("t", "Esc: tutup panel"),
@@ -135,75 +129,6 @@ def tick_bagus(lo, hi, jumlah=5):
         hasil.append(round(v, 10))
         v += langkah
     return hasil
-
-
-# ---------------------------------------------------------------------
-# SUARA (dibuat dari rumus gelombang, tanpa file audio dari luar)
-# ---------------------------------------------------------------------
-SR = 22050
-_SUARA = {"nyala": True, "cache": {}, "terakhir": 0.0, "kav": False}
-
-
-def _gelombang(nama):
-    def seq(dur, f):
-        return [f(i / SR) for i in range(int(SR * dur))]
-    if nama == "klik":
-        return seq(0.05, lambda t: math.sin(2 * math.pi * 1400 * t) * math.exp(-t * 90) * 0.5)
-    if nama == "mulai":
-        fase = [0.0]
-
-        def f(t):
-            fase[0] += 2 * math.pi * (320 + 3300 * t) / SR
-            return math.sin(fase[0]) * 0.4 * min(1, t * 40) * (1 - t / 0.22)
-        return seq(0.22, f)
-    if nama == "tetes":
-        fase = [0.0]
-
-        def f(t):
-            fase[0] += 2 * math.pi * (1000 * math.exp(-9 * t) + 250) / SR
-            return math.sin(fase[0]) * math.exp(-t * 22) * 0.45
-        return seq(0.16, f)
-    if nama == "kavitasi":
-        sq = lambda fr: (lambda t: (1 if math.sin(2 * math.pi * fr * t) >= 0 else -1) * math.exp(-t * 6) * 0.22)
-        return seq(0.16, sq(760)) + [0.0] * int(SR * 0.04) + seq(0.16, sq(520))
-    return [0.0] * 10
-
-
-def _berkas(nama):
-    if nama not in _SUARA["cache"]:
-        path = os.path.join(tempfile.gettempdir(), f"fluida_{nama}.wav")
-        data = b"".join(struct.pack("<h", int(max(-1, min(1, x)) * 30000)) for x in _gelombang(nama))
-        with wave.open(path, "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(SR)
-            w.writeframes(data)
-        _SUARA["cache"][nama] = path
-    return _SUARA["cache"][nama]
-
-
-def bunyi(nama):
-    """Putar satu bunyi. Gagal atau tidak ada pemutar: diam saja."""
-    if not _SUARA["nyala"]:
-        return
-    try:
-        path = _berkas(nama)
-        if winsound:
-            winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC)
-        elif sys.platform == "darwin":
-            subprocess.Popen(["afplay", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        else:
-            alat = shutil.which("paplay") or shutil.which("aplay")
-            if alat:
-                subprocess.Popen([alat, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except Exception:
-        pass
-
-
-def bunyi_kavitasi(negatif):
-    if negatif and not _SUARA["kav"]:
-        bunyi("kavitasi")
-    _SUARA["kav"] = bool(negatif)
 
 
 # ---------------------------------------------------------------------
@@ -410,6 +335,8 @@ class Pipa(Sim):
         self.px[0] = 0.0
         self.pf = [self.rng.uniform(-0.9, 0.9) for _ in range(self.Np)]
         self.pf[0] = 0.0
+        self.pd = [0.0] * self.Np
+        self.tabung = []
         self.hover_x = None
         super().__init__(app)
 
@@ -425,7 +352,6 @@ class Pipa(Sim):
         self.vx = [self.v(x) for x in xs]
         self.Px = [self.P(x) / 1000 for x in xs]
         self.vmax = max(self.vx)
-        bunyi_kavitasi(min(self.Px) < 0)
 
     def r(self, x):
         return self.R1 - (self.R1 - self.r2) * math.exp(-((x - self.L / 2) ** 2) / 0.35)
@@ -439,13 +365,15 @@ class Pipa(Sim):
     # ---- gambar
     def stage_static(self, c, W, H, F):
         ym = 1.25 * self.R1
-        v = self.vw = Pandang(W, H, 0, self.L, -ym, ym, ml=58, mr=62)
+        self.htub = 0.15
+        yatas = self.R1 + 0.02 + self.htub + 0.02
+        v = self.vw = Pandang(W, H, 0, self.L, -ym, yatas, ml=58, mr=62)
         c.create_rectangle(v.l, v.t, v.r, v.b, fill=PANEL, outline="", tags="st")
         for t in tick_bagus(0, self.L, 8):
             c.create_line(v.X(t), v.t, v.X(t), v.b, fill=GRID, tags="st")
             c.create_text(v.X(t), v.b + 5, text=n(t, 1), anchor="n", fill=SOFT, font=F["kecil"], tags="st")
         for t in tick_bagus(-ym, ym, 4):
-            c.create_line(v.l, v.Y(t), v.r, v.Y(t), fill=GRID, tags="st")
+            c.create_line(v.l, v.Y(t), v.X(self.L), v.Y(t), fill=GRID, tags="st")
             c.create_text(v.l - 6, v.Y(t), text=n(t, 2), anchor="e", fill=SOFT, font=F["kecil"], tags="st")
         c.create_text(v.l, v.t - 9, text="Pipa menyempit: warna partikel = kecepatan, latar = tekanan", anchor="sw",
                       fill=INK, font=F["judul_kecil"], tags="st")
@@ -469,6 +397,9 @@ class Pipa(Sim):
             bawah += [v.X(x), v.Y(-self.r(x))]
         c.create_line(*atas, fill=INK, width=5, capstyle="round", joinstyle="round", tags="st")
         c.create_line(*bawah, fill=INK, width=5, capstyle="round", joinstyle="round", tags="st")
+        self.tabung = []
+        for x in (0.8, self.L / 2):
+            self.gambar_tabung(c, v, x, F)
         c.create_rectangle(v.l, v.t, v.r, v.b, outline=INK, width=2, tags="st")
         # batang warna kecepatan
         bx = v.r + 18
@@ -488,24 +419,52 @@ class Pipa(Sim):
             rr = c.create_rectangle(x0 - 10, y0 - 5, x1 + 10, y1 + 5, fill=MERAH, outline="", tags="st")
             c.tag_lower(rr, tx)
 
+    def gambar_tabung(self, c, v, x, F):
+        """Tabung kaca di atas pipa: tinggi air di tabung menunjukkan tekanan di titik itu."""
+        P = self.P(x) / 1000
+        w = 0.05
+        yb = self.r(x)
+        yatas = self.R1 + 0.02 + self.htub
+        isi = max(P, 0) / 300.0 * self.htub
+        X0, X1, Yb = v.X(x - w), v.X(x + w), v.Y(yb)
+        c.create_rectangle(X0, v.Y(yb + isi), X1, Yb, fill="#7C9BFF", outline="", tags="st")
+        c.create_line(X0, Yb, X0, v.Y(yatas), fill=INK, width=3, tags="st")
+        c.create_line(X1, Yb, X1, v.Y(yatas), fill=INK, width=3, tags="st")
+        for k in range(1, 4):
+            yy = v.Y(yb + self.htub * k / 4)
+            c.create_line(X1 - 7, yy, X1, yy, fill=INK, width=1, tags="st")
+        c.create_rectangle(X0 + 2, Yb - 4, X1 - 2, Yb + 4, fill="#7C9BFF" if P > 0 else "#F6C6C0", outline="", tags="st")
+        if P > 0:
+            c.create_text(X1 + 8, v.Y(yb + isi), text=f"{n(P, 0)} kPa", anchor="w", fill=INK, font=F["tebal_kecil"], tags="st")
+        else:
+            c.create_text(X1 + 8, Yb - 14, text="P < 0", anchor="w", fill=MERAH, font=F["tebal_kecil"], tags="st")
+        self.tabung.append((x, yb + isi))
+
     def stage_dyn(self, c, F):
         v = self.vw
         vmin = self.v1
         rg = max(self.vmax - vmin, 1e-9)
+        w = 0.05
+        for x, yl in self.tabung:
+            Yl = v.Y(yl) + 1.6 * math.sin(self.clock * 5 + x * 3)
+            c.create_line(v.X(x - w) + 2, Yl, v.X(x + w) - 2, Yl, fill=BIRU, width=3, tags="dy")
         for i, x in enumerate(self.px):
             y = self.pf[i] * self.r(x)
             col = lerp_ramp(RAMP, (self.v(x) - vmin) / rg)
             X, Y = v.X(x), v.Y(y)
+            ekor = min(self.pd[i] * 3 * v.sx, 55)
+            if ekor > 4:
+                c.create_line(X - ekor, Y, X, Y, fill=campur(col, "#FFFFFF", 0.45), width=3, capstyle="round", tags="dy")
             c.create_oval(X - 3.5, Y - 3.5, X + 3.5, Y + 3.5, fill=col, outline=INK, width=1, tags="dy")
         xt = self.hover_x if self.hover_x is not None else self.px[0]
-        c.create_line(v.X(xt), v.t, v.X(xt), v.b, fill=INK, dash=(4, 4), tags="dy")
+        c.create_line(v.X(xt), v.Y(self.r(xt)), v.X(xt), v.Y(-self.r(xt)), fill=INK, dash=(4, 4), tags="dy")
         xr = self.px[0]
         X0 = v.X(xr)
         c.create_oval(X0 - 6, v.Y(0) - 6, X0 + 6, v.Y(0) + 6, fill="white", outline=ORANYE, width=3, tags="dy")
         self.pegangan(c, v.X(self.L / 2), v.Y(self.r2), r=9)
         self.pegangan(c, v.X(self.L / 2), v.Y(-self.r2), r=9)
         xi = xt
-        self.kotak_info(c, f"x = {n(xi, 2)} m\nv = {n(self.v(xi), 2)} m/s\nP = {n(self.P(xi) / 1000, 1)} kPa", F, kanan=False)
+        self.kotak_info(c, f"x = {n(xi, 2)} m\nv = {n(self.v(xi), 2)} m/s\nP = {n(self.P(xi) / 1000, 1)} kPa", F, kanan=True)
         self.gambar_tip(c, F)
 
     def graf_static(self, g, W, H, F):
@@ -533,10 +492,13 @@ class Pipa(Sim):
     def step(self, dt):
         super().step(dt)
         f = dt / 0.04
-        d = min(0.025 / self.v1, 0.15 / self.v(self.L / 2)) * f
+        dasar = 0.025 * (self.v1 / 2.0) ** 0.7        # makin besar v1, makin cepat seluruh partikel
         L = self.L
         for i in range(self.Np):
-            x = self.px[i] + self.v(self.px[i]) * d
+            rasio = self.v(self.px[i]) / self.v1
+            e = rasio if rasio <= 6 else 6 * (rasio / 6) ** 0.3     # rasio ekstrem dipadatkan supaya tidak melompat
+            self.pd[i] = dasar * e
+            x = self.px[i] + dasar * e * f
             self.px[i] = x - L if x > L else x
 
     def hitungan(self):
@@ -629,6 +591,7 @@ class Tangki(Sim):
 
     def mulai_ulang(self):
         self.ts, self.hold = 0.0, 0.0
+        self.perc = []
 
     def recalc(self):
         p = self.p
@@ -656,6 +619,20 @@ class Tangki(Sim):
     def H(self):
         return self.Hat(self.ts)
 
+    def percikan(self, dt, v):
+        """Tetesan kecil memercik saat pancuran menyentuh tanah."""
+        perc = getattr(self, "perc", None)
+        if perc is None:
+            perc = self.perc = []
+        if v > 0.05 and len(perc) < 12 and self.rng.random() < min(1.0, dt * 16):
+            R = v * math.sqrt(2 * self.y0 / self.g)
+            perc.append([R, 0.01, self.rng.uniform(-0.55, 0.8), self.rng.uniform(1.3, 2.4)])
+        for q in perc:
+            q[0] += q[2] * dt
+            q[3] -= 9.8 * dt
+            q[1] += q[3] * dt
+        self.perc = [q for q in perc if q[1] > 0]
+
     def step(self, dt):
         super().step(dt)
         if self.hold > 0:
@@ -679,11 +656,7 @@ class Tangki(Sim):
             if jarak < 0.12 or q[1] > puncak - 0.04:
                 q[0] = self.rng.uniform(-self.LEBAR + 0.05, -0.05)
                 q[1] = self.rng.uniform(0.05, max(puncak - 0.08, 0.06))
-        fase = (self.clock * 1.33) % 1
-        if v > 0.05 and fase < self.fase_lalu and time.time() - _SUARA["terakhir"] > 1.2:
-            _SUARA["terakhir"] = time.time()
-            bunyi("tetes")
-        self.fase_lalu = fase
+        self.percikan(dt, v)
 
     # ---- gambar
     def stage_static(self, c, W, H, F):
@@ -748,6 +721,9 @@ class Tangki(Sim):
             c.create_polygon(Xr - 7, v.Y(0) - 12, Xr + 7, v.Y(0) - 12, Xr, v.Y(0) - 1, fill=ORANYE, outline=INK, tags="dy")
             c.create_rectangle(v.X(0), v.Y(0) - 3, Xr, v.Y(0) + 4, fill=ORANYE, outline="", tags="dy")
             c.create_text((v.X(0) + Xr) / 2, v.Y(0) - 14, text=f"R = {n(R, 2)} m", fill=ORANYE, font=F["tebal_kecil"], tags="dy")
+        for q in getattr(self, "perc", ()):
+            X, Y = v.X(q[0]), v.Y(q[1])
+            c.create_oval(X - 2.5, Y - 2.5, X + 2.5, Y + 2.5, fill="#BFD0FF", outline=BIRU, width=1, tags="dy")
         self.pegangan(c, v.X(0), v.Y(self.y0), r=9)
         self.pegangan(c, v.X(-L / 2), v.Y(puncak), isi="white", tepi=ORANYE, r=9)
         self.kotak_info(c, f"t = {n(self.ts, 1):>6} s\nH = {n(H, 2):>6} m\nv = {n(vel, 2):>6} m/s\n"
@@ -888,7 +864,6 @@ class Silinder(Sim):
         self.q = q
         self.P_depan = (self.Pinf + q) / 1000
         self.P_min = (self.Pinf - 3 * q) / 1000
-        bunyi_kavitasi(self.P_min < 0)
 
     def hitungan(self):
         U, rho, Pinf, q = self.U, self.rho, self.Pinf / 1000, self.q / 1000
@@ -986,6 +961,9 @@ class Silinder(Sim):
             u, vv, _ = self.medan(q[0], q[1])
             col = lerp_ramp(RAMP, math.hypot(u, vv) / (2 * self.U))
             X, Y = v.X(q[0]), v.Y(q[1])
+            k = 0.05 * self.Dx / self.U
+            c.create_line(v.X(q[0] - u * k), v.Y(q[1] - vv * k), X, Y, fill=campur(col, "#FFFFFF", 0.45), width=3,
+                          capstyle="round", tags="dy")
             c.create_oval(X - 3.5, Y - 3.5, X + 3.5, Y + 3.5, fill=col, outline=INK, width=1, tags="dy")
         f = self.phi_aktif()
         rad = math.radians(f)
@@ -1101,6 +1079,7 @@ class Aplikasi:
         self.tile_cache = None
         self.penuh = False
         self._tween = None
+        self.demo, self._demo_id, self._demo_dalam = None, None, False
         self.tombol_sken = []
         self.bangun()
         self.pasang_tombol()
@@ -1120,7 +1099,7 @@ class Aplikasi:
             "ui": (ui, 10), "ui_b": (ui, 10, "bold"), "kecil": (ui, 8), "tebal": (ui, 12, "bold"),
             "tebal_kecil": (ui, 9, "bold"), "judul_kecil": (ui, 10, "bold"), "mono": (mono, 10),
             "mono_kecil": (mono, 8), "besar": S(30), "judul": S(14),
-            "merek": S(17), "angka": S(17), "lede": (ui, 8),
+            "merek": S(17), "angka": S(17), "angka_kecil": S(13), "lede": (ui, 8),
         }
 
     # ---- susunan jendela
@@ -1264,10 +1243,10 @@ class Aplikasi:
         tk.Button(bt, text="Ulang", command=self.ulang, font=F["ui_b"], relief="flat", bd=0, bg=PANEL, fg=INK,
                   activebackground=SOROT, highlightthickness=2, highlightbackground=INK, cursor="hand2", pady=4
                   ).grid(row=0, column=1, sticky="ew", padx=3)
-        self.b_suara = tk.Button(bt, text="Suara: ON", command=self.toggle_suara, font=F["ui_b"], relief="flat", bd=0, bg=PANEL,
-                                 fg=INK, activebackground=SOROT, highlightthickness=2, highlightbackground=INK,
-                                 cursor="hand2", pady=4)
-        self.b_suara.grid(row=0, column=2, sticky="ew", padx=3)
+        self.b_demo = tk.Button(bt, text="Demo \u25b6", command=self.toggle_demo, font=F["ui_b"], relief="flat", bd=0, bg=PANEL,
+                                fg=INK, activebackground=SOROT, highlightthickness=2, highlightbackground=INK,
+                                cursor="hand2", pady=4)
+        self.b_demo.grid(row=0, column=2, sticky="ew", padx=3)
 
     def pasang_tombol(self):
         r = self.root
@@ -1279,7 +1258,7 @@ class Aplikasi:
         r.bind("2", aman(lambda: self.ganti("tangki")))
         r.bind("3", aman(lambda: self.ganti("sil")))
         r.bind("<Key-r>", aman(self.atur_ulang))
-        r.bind("<Key-m>", aman(self.toggle_suara))
+        r.bind("<Key-a>", aman(self.toggle_demo))
         r.bind("<Key-d>", aman(self.toggle_fps))
         r.bind("<F11>", lambda e: self.layar_penuh(not self.penuh))
         r.bind("<Key-h>", aman(lambda: self.buka_pane("hitung")))
@@ -1289,6 +1268,8 @@ class Aplikasi:
 
     # ---- kontrol
     def ganti(self, kunci, pertama=False):
+        if not self._demo_dalam:
+            self.hentikan_demo()
         self.sim.keluar()
         self.sim = self.sims[kunci]
         s = self.sim
@@ -1349,12 +1330,14 @@ class Aplikasi:
         self.tile_cache = None
         self.kotor = True
         self.ukuran()
-        if not pertama:
-            bunyi("klik")
 
     def dari_slider(self, kunci, nilai):
         if getattr(self, "_sinkron", False):
             return
+        res = next(x[4] for x in self.sim.spek if x[0] == kunci)
+        if abs(nilai - self.sim.p[kunci]) < res * 0.5 + 1e-9:     # Tk memanggil slider belakangan, abaikan pembulatannya
+            return
+        self.hentikan_demo()
         self.set_param(kunci, nilai, dari_slider=True)
 
     def set_param(self, kunci, nilai, dari_slider=False):
@@ -1370,6 +1353,8 @@ class Aplikasi:
         self.kotor = True
 
     def jalankan_skenario(self, i):
+        if not self._demo_dalam:
+            self.hentikan_demo()
         if self._tween is not None:
             return
         s = self.sim
@@ -1386,7 +1371,6 @@ class Aplikasi:
         self._tween = token
         for b in self.tombol_sken:
             b.configure(state="disabled")
-        bunyi("mulai")
         N = 36
 
         def langkah(f=1):
@@ -1420,7 +1404,6 @@ class Aplikasi:
             self.kartu_panduan.master.grid()
             self.kartu_panduan.master.tkraise()
         self.isi_teks()
-        bunyi("klik")
 
     def isi_teks(self):
         if self.pane is None:
@@ -1448,10 +1431,8 @@ class Aplikasi:
     def toggle_jeda(self):
         self.jeda = not self.jeda
         self.b_jeda.configure(text="Main" if self.jeda else "Jeda")
-        bunyi("klik")
 
     def ulang(self):
-        bunyi("mulai")
         self.sim.mulai_ulang()
         self.sim.clock = 0.0
 
@@ -1459,7 +1440,6 @@ class Aplikasi:
         self.sim.reset_param()
         self._segarkan_semua()
         self.kotor = True
-        bunyi("mulai")
 
     def _segarkan_semua(self):
         for kunci, (sc, var, sat, des) in self.slider.items():
@@ -1486,6 +1466,7 @@ class Aplikasi:
     def dari_ketik(self, kunci, e=None):
         if kunci not in self.slider:
             return
+        self.hentikan_demo()
         sc, var, sat, des = self.slider[kunci]
         spek = next(x for x in self.sim.spek if x[0] == kunci)
         lo, hi = spek[2], spek[3]
@@ -1511,10 +1492,37 @@ class Aplikasi:
         var.set(n(self.sim.p[kunci], des))
         self.root.focus_set()
 
-    def toggle_suara(self):
-        _SUARA["nyala"] = not _SUARA["nyala"]
-        self.b_suara.configure(text="Suara: ON" if _SUARA["nyala"] else "Suara: OFF")
-        bunyi("klik")
+    def toggle_demo(self):
+        if self.demo is not None:
+            self.hentikan_demo()
+            return
+        self.demo = 0
+        self.b_demo.configure(text="Stop demo", bg=SOROT)
+        self.demo_langkah()
+
+    def demo_langkah(self):
+        if self.demo is None:
+            return
+        kunci, i = DEMO[self.demo % len(DEMO)]
+        self._demo_dalam = True
+        try:
+            if self.sim.kunci != kunci:
+                self.ganti(kunci)
+            self._tween = None
+            self.jalankan_skenario(i)
+        finally:
+            self._demo_dalam = False
+        self.demo += 1
+        self._demo_id = self.root.after(11000, self.demo_langkah)
+
+    def hentikan_demo(self):
+        if self.demo is None:
+            return
+        self.demo = None
+        if self._demo_id is not None:
+            self.root.after_cancel(self._demo_id)
+            self._demo_id = None
+        self.b_demo.configure(text="Demo \u25b6", bg=PANEL)
 
     def ubah_kec(self, v):
         self.kec = float(v)
@@ -1560,7 +1568,9 @@ class Aplikasi:
         self.tile_cache = kunci
         for (fr, la, va), (lab, val, sat, utama) in zip(self.tile_widgets, data):
             la.configure(text=lab)
-            va.configure(text=f"{val} {sat}", fg=ORANYE if utama else INK)
+            teks_v = f"{val} {sat}"
+            va.configure(text=teks_v, fg=ORANYE if utama else INK,
+                         font=self.F["angka_kecil"] if len(teks_v) > 10 else self.F["angka"])
         teks, level = st
         warna = {"baik": HIJAU, "peringatan": "#A85F00", "buruk": MERAH}[level]
         self.l_status.configure(text=teks, highlightbackground=warna, fg=INK)
@@ -1584,8 +1594,16 @@ class Aplikasi:
             self.hitung_fps(now)
         except Exception as err:                       # satu galat tidak boleh mematikan animasi
             if not getattr(self, "_galat", False):
-                print("Galat gambar:", repr(err))
+                import traceback
                 self._galat = True
+                rincian = traceback.format_exc()
+                print("Galat gambar di simulasi", self.sim.nama, "\n" + rincian)
+                try:
+                    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "galat.txt"), "w", encoding="utf-8") as f:
+                        f.write(rincian)
+                except Exception:
+                    pass
+                self.l_hint.configure(text="Ada galat saat menggambar: " + repr(err) + ". Rinciannya ada di terminal dan galat.txt.")
         sisa = max(1, int((1 / 60 - (time.perf_counter() - now)) * 1000))
         self.root.after(sisa, self.putar)
 
@@ -1610,7 +1628,6 @@ def main():
     muat_font_bawaan()
     root = tk.Tk()
     Aplikasi(root)
-    bunyi("mulai")
     root.mainloop()
 
 
